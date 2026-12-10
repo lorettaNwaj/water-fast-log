@@ -392,7 +392,7 @@ function renderStats(){
   const ch=first!=null?last-first:null,wd=ds_.filter(d=>wSum(d)>0);
   const avg=wd.length?wd.reduce((a,d)=>a+wSum(d),0)/wd.length:0;
   const n=Math.min(Math.max(dayNo(ds(new Date())),0),DAYS);
-  const items=[['Day of fast',n?n+' / '+DAYS:'Not started'],['Starting weight',fW(first)],['Latest weight',fW(last)],['Change',ch==null?'–':(ch>0?'+':'')+toW(ch).toFixed(1)+' '+S.set.unit],['Avg water / day',wd.length?fV(avg):'–'],['Days logged',ds_.length],['Calories after fast',(()=>{const k=kcal();return k?k.t.toLocaleString()+' / day':'–'})()]];
+  const items=[['Day of fast',n?n+' / '+DAYS:'Not started'],['Starting weight',fW(first)],['Latest weight',fW(last)],['Change',ch==null?'–':(ch>0?'+':'')+toW(ch).toFixed(1)+' '+S.set.unit],['Avg water / day',wd.length?fV(avg):'–'],['Days logged',ds_.length],[(()=>{const k=kcal();return k&&k.maint?'Maintenance calories':'Calories after fast'})(),(()=>{const k=kcal();return k?k.t.toLocaleString()+' / day':'–'})()]];
   $('stats').innerHTML=items.map(([k,v])=>`<div><span class="mute">${k}</span><b>${esc(v)}</b></div>`).join('');
 }
 
@@ -434,7 +434,7 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 
 function wts(){return Object.keys(S.days).filter(d=>S.days[d].kg!=null).sort()}
 function kcal(){const ws=wts();if(!ws.length||!S.set.ht)return null;const w=S.days[ws[ws.length-1]].kg,a=S.set.age||35,f=S.set.sex!=='m';
-  const bmr=10*w+6.25*S.set.ht-5*a+(f?-161:5),tdee=bmr*(S.set.act||1.2);return{w,tdee:Math.round(tdee/10)*10,t:Math.max(f?1200:1500,Math.round((tdee-500)/10)*10),guess:!S.set.age}}
+  const bmr=10*w+6.25*S.set.ht-5*a+(f?-161:5),tdee=bmr*(S.set.act||1.2);const gw=S.set.gw,maint=gw!=null&&(w<=gw+0.05||(w<=gw+2&&ws.some(d=>S.days[d].kg<=gw+0.05))),td=Math.round(tdee/10)*10;return{w,tdee:td,maint,t:maint?td:Math.max(f?1200:1500,Math.round((tdee-500)/10)*10),guess:!S.set.age}}
 function renderProg(){
   const ws=wts(),gw=S.set.gw,first=ws.length?S.days[ws[0]].kg:null,last=ws.length?S.days[ws[ws.length-1]].kg:null;
   const today=ds(new Date()),n=Math.min(Math.max(dayNo(today),0),DAYS),left=DAYS-n,u=S.set.unit;
@@ -459,7 +459,7 @@ function renderPlan(){
   $('mpTabs').innerHTML=PLAN.map((p,i)=>`<button role="tab" data-ph="${i}" aria-selected="${i===mp}">${p.n}${i===cur?' · now':''}</button>`).join('');
   const K=kcal();
   const kOf=(k,def)=>S.set.mealsK&&S.set.mealsK[kp+k]!=null?S.set.mealsK[kp+k]:def,ptot=P.week?ml.reduce((t,m)=>t+kOf(m[0],m[3]||0),0):0,prot=P.week?ml.reduce((t,m)=>t+(m[4]||0),0):0;
-  $('mpNote').innerHTML='<b>'+P.t+'.</b> '+P.note+(P.week?'<br><span class="mute">'+P.week[wd].d+' as planned: about '+ptot.toLocaleString()+' kcal and '+prot+' g protein (rough estimates). '+(K?'Your target: about '+K.t.toLocaleString()+' kcal a day, from your latest weigh-in of '+esc(fW(K.w))+(K.guess?' and an assumed age of 35 (add your age in Settings).':'.'):'Log a weigh-in and add your height in Settings to see your daily target.')+'</span>':'');
+  $('mpNote').innerHTML='<b>'+P.t+'.</b> '+P.note+(P.week?'<br><span class="mute">'+P.week[wd].d+' as planned: about '+ptot.toLocaleString()+' kcal and '+prot+' g protein (rough estimates). '+(K?(K.maint?'<b>You have reached your goal weight.</b> Your target is now maintenance: about '+K.t.toLocaleString()+' kcal a day, from your latest weigh-in of '+esc(fW(K.w))+(K.guess?' and an assumed age of 35 (add your age in Settings)':'')+'. That is about '+Math.max(0,K.t-ptot).toLocaleString()+' kcal more than this day as written: add bigger portions of beans, plantain, oats, quinoa, potatoes or rice. Weigh in weekly and adjust by 100–200 kcal if your weight drifts. If you go more than 2 kg over your goal, the target goes back to weight loss.':'Your target: about '+K.t.toLocaleString()+' kcal a day, from your latest weigh-in of '+esc(fW(K.w))+(K.guess?' and an assumed age of 35 (add your age in Settings).':'.')):'Log a weigh-in and add your height in Settings to see your daily target.')+'</span>':'');
   const ex=(x&&x.extra)||[],eatP=ml.reduce((t,m)=>t+(x&&x.ate&&x.ate[m[0]]?m[4]||0:0),0),eaten=ml.reduce((t,m)=>t+(x&&x.ate&&x.ate[m[0]]?kOf(m[0],m[3]||0):0),0)+ex.reduce((t,e)=>t+e.kc,0),tg=K?K.t:ptot;
   $('calBox').hidden=!(P.week&&live&&!editing);
   if(P.week&&live&&!editing){$('calTxt').textContent='Eaten today: '+eaten.toLocaleString()+' of '+tg.toLocaleString()+' kcal'+(eaten>tg?' · over by '+(eaten-tg).toLocaleString():' · '+(tg-eaten).toLocaleString()+' left')+' · '+eatP+' of '+prot+' g protein from the plan';$('calFill').style.width=Math.min(eaten/tg*100,100)+'%';$('calFill').style.background=eaten>tg*1.05?'var(--coral)':'';
