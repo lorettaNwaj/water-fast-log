@@ -10,6 +10,7 @@ A single-page tracker for a 60-day water fast. Open `index.html` in any browser,
 - **Daily supplements and teas:** a checklist (matcha with shiitake, magnesium glycinate, vitamin D3, iron and Yogi ginger tea) that records the time you took each one. Edit names and doses; magnesium you enter counts toward the magnesium bar.
 - **Bathroom:** log each pee (with optional urine colour, a hydration sign) and bowel movement with a time.
 - **Feelings:** timed check-ins with a rating (Rough to Great), symptoms and notes. Warning signs such as dizziness, a racing heart or confusion show an alert.
+- **Calorie target:** add your height, age and activity in Settings; the target (maintenance minus 500 kcal, never below 1,200) recalculates from your latest weigh-in, and each weekly-plan day shows a rough calorie estimate.
 - **Goal weight:** a progress bar fills as you approach your goal. A marker shows where an even pace would put you today.
 - **After-fast meal plan:** three refeeding stages (days 1–3, 4–7, 8–14), then a Monday-to-Sunday weekly plan. Every day starts with ceremonial matcha and shiitake and ends with Yogi ginger tea; jollof and pasta each appear once a week. You can edit every meal and mark meals as eaten. Take it to your doctor before you use it.
 - **Grocery list:** items grouped by category; tick what needs replacing, filter to only what you need, and clear the ticks after shopping.
