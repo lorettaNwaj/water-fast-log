@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Water fast log</title>
+<meta name="claude:search" content="A 60-day fasting journal that tracks daily weight, water intake and how you feel. Each day you log a weigh-in with its time, add timed glasses of water that fill an animated glass, and record timed check-ins with a mood rating, symptoms and notes. An after-fast meal plan with breakfast, lunch and dinner for each refeeding stage, a goal-weight progress bar, a weight-and-water chart and a 60-day calendar show progress, like a hydration tracker crossed with a health diary.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical-kind; a personal health journal, few hues, lots of air.
+   IDEA: a measuring glass and a 60-square wall calendar, the things you'd keep on the kitchen counter.
+   PICTURE: a large tumbler that fills with each logged glass, waves at the surface.
+   COLOUR and TYPE: deep sea blue band, white ground, aqua water, one coral accent for warnings; Outfit light for figures + Inter.
+   LAYOUT: day panel first (glass | weight & feelings), then numbers, chart, calendar, log, settings. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#061820);--ink:light-dark(#0b2230,#e4f3f7);--mute:light-dark(#5a7280,#8fb0bd);--sea:#0a4d68;--sea2:light-dark(#0a5c78,#4cc3dd);--aqua:light-dark(#38bcd6,#3fb6cf);--card:light-dark(#f1f7f9,#0b2733);--line:light-dark(#d7e5ea,#17394a);--coral:light-dark(#d9482c,#ff8a6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Outfit,Inter,sans-serif;font-weight:500;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,44px)}h2{font-size:24px;margin-bottom:14px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sea);color:#eaf8fc}.top .mute{color:#a9d7e4}
+.mute{color:var(--mute);font-size:14px}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.nav{display:flex;gap:8px;align-items:center}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+.top button{background:#ffffff1a;border-color:#ffffff33;color:#fff}.top button.pri{background:#fff;color:var(--sea);font-weight:600;border-color:#fff}
+input,select,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%}
+.top input,.top select,.top textarea{background:#062f40;border-color:#ffffff30;color:#fff}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,3vw,40px)}
+.glassbox{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:20px;align-items:center}
+#glass{width:100%;height:auto;display:block}
+#lvl{transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+@media(prefers-reduced-motion:reduce){#lvl{transition:none}#wave{animation:none!important}}
+@keyframes sway{to{transform:translateX(-80px)}}#wave{animation:sway 4s linear infinite}
+.big{font-size:clamp(40px,6vw,64px);font-weight:300}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row>input{flex:1 1 110px;width:auto}
+.lbl{font-size:14px;font-weight:600;margin:16px 0 6px;display:block}
+.pane{background:#ffffff10;border:1px solid #ffffff22;border-radius:16px;padding:16px 18px}
+.pane+.pane{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:38px;padding:0 12px;border-radius:99px;font-size:14px}
+.chip[aria-pressed=true]{background:#fff!important;color:var(--sea)!important;font-weight:600}
+.chip.warn[aria-pressed=true]{background:var(--coral)!important;color:#fff!important;border-color:var(--coral)}
+.mood{flex:1 1 0;padding:0 4px;font-size:14px}
+ul.ent{list-style:none;margin:10px 0 0;padding:0}ul.ent li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #ffffff1f}
+ul.ent .t{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;min-width:3.2em}
+ul.ent .x{min-height:32px;padding:0 10px;margin-left:auto;font-size:14px}
+.alert{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--coral);color:#fff;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line);border-radius:16px;overflow:hidden}
+.stats div{background:var(--card);padding:16px 18px}.stats b{display:block;font:300 32px/1.1 Outfit,sans-serif;white-space:nowrap}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cal{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.cal button{position:relative;overflow:hidden;min-height:58px;padding:6px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;border-radius:10px;font-size:13px}
+.cal button i{position:absolute;left:0;right:0;bottom:0;background:var(--aqua);opacity:.35}
+.cal button span{position:relative}.cal .n{font-weight:600;font-size:14px}
+.cal .fut{opacity:.45}.cal .today{border-color:var(--coral);border-width:2px}.cal .sel{outline:3px solid var(--sea2);outline-offset:1px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.note{border-left:4px solid var(--coral);padding:4px 0 4px 16px;max-width:70ch}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.set label{font-size:14px;font-weight:600}
+#status{font-size:13px}
+.prog{margin:0 0 20px}.ptop{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.ptop b{font:300 clamp(24px,3vw,32px)/1.1 Outfit,sans-serif}
+.track{position:relative;height:16px;background:#ffffff22;border-radius:99px;overflow:hidden}
+.track i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,#4cc3dd,#b9f1fa);transition:width .7s cubic-bezier(.3,.7,.2,1)}
+.track u{position:absolute;top:-2px;bottom:-2px;width:3px;background:#ff8a6b;border-radius:2px}
+.gw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gw input{width:120px;min-height:40px}.gw button{min-height:40px}
+@media(prefers-reduced-motion:reduce){.track i{transition:none}}
+pre,.scroll{overflow-x:auto}
+.tabs{display:flex;gap:8px;margin:16px 0 6px;padding-bottom:4px}.tabs button{flex:none}
+.tabs button[aria-selected=true]{background:var(--sea);color:#fff;border-color:var(--sea);font-weight:600}
+.meals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:14px}
+.meal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column}
+.meal h3{font:500 20px/1.2 Outfit,sans-serif;margin:0}.meal .tm{color:var(--mute);font-size:14px;white-space:nowrap}
+.meal p{margin:8px 0 0;flex:1}.meal textarea{margin-top:8px;min-height:120px;resize:vertical;flex:1}
+.eat{margin-top:12px}.eat[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea);font-weight:600}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.glassbox{grid-template-columns:minmax(0,130px) minmax(0,1fr)}.cal{grid-template-columns:repeat(6,minmax(0,1fr))}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<section class="band top"><div class="wrap">
+  <div class="head">
+    <div><h1>Water fast log</h1><div class="mute" id="dayTitle">Loading your log…</div></div>
+    <div class="nav"><button id="prev" aria-label="Previous day">‹</button><button id="todayBtn">Today</button><button id="next" aria-label="Next day">›</button></div>
+  </div>
+  <div class="pane prog" id="prog">
+    <div class="ptop"><div><span class="mute">Goal by day 60</span><br><b id="pTxt">Set a goal weight</b></div>
+      <div class="gw"><label for="gwIn" class="mute">Goal weight</label><input id="gwIn" type="number" inputmode="decimal" step="0.1"><button id="gwSave">Set goal</button></div></div>
+    <div class="track" role="progressbar" aria-label="Progress toward goal weight" aria-valuemin="0" aria-valuemax="100" id="track"><i id="pFill"></i><u id="pMark" title="Where an even pace would put you today"></u></div>
+    <div class="mute" id="pSub" style="margin-top:8px"></div>
+  </div>
+  <fieldset id="fs" disabled style="border:0;padding:0;margin:0;min-width:0">
+  <div class="grid">
+    <div class="pane">
+      <div class="glassbox">
+        <svg id="glass" viewBox="0 0 200 260" role="img" aria-label="Water glass showing today's intake">
+          <defs><clipPath id="gc"><path d="M30 14 L170 14 L152 244 Q151 250 145 250 L55 250 Q49 250 48 244 Z"/></clipPath>
+          <linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fe0f0"/><stop offset="1" stop-color="#1a93b3"/></linearGradient></defs>
+          <g clip-path="url(#gc)"><rect x="0" y="0" width="200" height="260" fill="#ffffff0d"/>
+            <g id="lvl" style="transform:translateY(236px)"><path id="wave" d="M0 8 Q20 0 40 8 T80 8 T120 8 T160 8 T200 8 T240 8 T280 8 V280 H0 Z" fill="url(#wg)"/></g>
+            <line id="goalLine" x1="30" x2="170" y1="40" y2="40" stroke="#fff" stroke-dasharray="4 5" opacity=".7"/></g>
+          <path d="M30 14 L170 14 L152 244 Q151 250 145 250 L55 250 Q49 250 48 244 Z" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M44 34 L58 226" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".25"/>
+        </svg>
+        <div>
+          <div class="mute">Water today</div>
+          <div class="big" id="wTot">0</div>
+          <div class="mute" id="wGoal">of 2500 ml goal</div>
+        </div>
+      </div>
+      <span class="lbl">Add a drink</span>
+      <div class="row" id="quick"></div>
+      <div class="row" style="margin-top:8px"><input id="wAmt" type="number" inputmode="decimal" min="1" placeholder="Amount" aria-label="Custom amount"><input id="wTime" type="time" aria-label="Time of drink"><button class="pri" id="wAdd">Add</button></div>
+      <ul class="ent" id="wList"></ul>
+    </div>
+    <div>
+      <div class="pane">
+        <span class="lbl" style="margin-top:0">Weigh-in</span>
+        <div class="row"><input id="kg" type="number" inputmode="decimal" step="0.1" placeholder="Weight" aria-label="Weight"><input id="kgT" type="time" aria-label="Weigh-in time"><button class="pri" id="kgSave">Save</button></div>
+        <div class="mute" id="kgNote" style="margin-top:6px"></div>
+      </div>
+      <div class="pane">
+        <span class="lbl" style="margin-top:0">How are you feeling?</span>
+        <div class="row" id="moods"></div>
+        <span class="lbl">Anything noticeable</span>
+        <div class="chips" id="tags"></div>
+        <div class="row" style="margin-top:10px"><input id="cNote" placeholder="Notes (optional)" aria-label="Notes" style="flex:3 1 200px"><input id="cTime" type="time" aria-label="Check-in time" style="flex:1 1 100px"><button class="pri" id="cAdd">Log check-in</button></div>
+        <div class="alert" id="alert"></div>
+        <ul class="ent" id="cList"></ul>
+      </div>
+    </div>
+  </div>
+  </fieldset>
+  <div class="mute" id="status" style="margin-top:14px"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="sumTitle">Your progress</h2>
+  <div class="stats" id="stats"></div>
+  <h2 style="margin-top:36px">Weight and water by day</h2>
+  <div class="mute">Line: weight. Coral dashed line: goal weight. Bars: water. Blue dashed line: daily water goal.</div>
+  <div class="fig"><svg id="chart" role="img" aria-label="Weight line and water bars across 60 days"></svg></div>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+  <h2>60 days at a glance</h2>
+  <div class="mute" style="margin-bottom:14px">Tap a day to open it. The blue fill is how close you got to your water goal.</div>
+  <div class="cal" id="cal"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <div class="head" style="margin-bottom:10px"><h2 style="margin:0">Daily log</h2><button id="csv">Copy as CSV</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Day</th><th>Date</th><th>Weight</th><th>Weigh-in</th><th>Water</th><th>Feeling</th><th>Notes</th></tr></thead><tbody id="log"></tbody></table></div>
+  <div class="mute" id="empty" style="margin-top:12px"></div>
+</div></section>
+
+<section class="band" id="after"><div class="wrap">
+  <div class="head" style="margin-bottom:0"><div><h2 style="margin-bottom:6px">After the fast: meal plan</h2><div class="mute" id="mpSub"></div></div>
+    <div class="row"><button id="mpReset" hidden>Reset to example</button><button id="mpEdit">Edit plan</button></div></div>
+  <div class="tabs scroll" role="tablist" aria-label="Refeeding stages" id="mpTabs"></div>
+  <p id="mpNote" style="max-width:70ch;margin:8px 0 0"></p>
+  <div class="meals" id="meals"></div>
+  <p class="mute" style="max-width:70ch;margin-top:16px">This is an example to take to your doctor, not a prescription. After 60 days without food, eating again needs medical supervision: blood tests for phosphate, potassium and magnesium in the first days, and often vitamin B1 (thiamine) before your first meal. Your doctor may set smaller amounts than these.</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap two">
+  <div><h2>Settings</h2><div class="set">
+    <div><label for="sStart">Fast start date</label><input id="sStart" type="date"></div>
+    <div><label for="sUnit">Weight unit</label><select id="sUnit"><option value="kg">kg</option><option value="lb">lb</option></select></div>
+    <div><label for="sWu">Water unit</label><select id="sWu"><option value="ml">ml</option><option value="oz">fl oz</option></select></div>
+    <div><label for="sGoal">Daily water goal</label><input id="sGoal" type="number" min="1"></div>
+  </div></div>
+  <div class="note"><h2>Fasting safely</h2><p style="margin:0">A fast longer than a few days is safest with a doctor who can check your electrolytes and plan how to bring food back slowly, since refeeding too fast can be dangerous. Stop and get urgent help (911 in the US) for fainting, chest pain, a racing or irregular heartbeat, confusion or severe weakness.</p></div>
+</div></section>
+
+<script>
+{
+const pad=n=>String(n).padStart(2,'0');
+const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const DAYS=60, LKEY='wfast-log-v1';
+const MOODS=['Rough','Low','Okay','Good','Great'];
+const TAGS=['Hungry','Headache','Tired','Cold','Clear-headed','Energetic','Calm','Irritable','Nauseous','Trouble sleeping','Dizzy or faint','Heart racing','Confused'];
+const WARN=['Dizzy or faint','Heart racing','Confused'];
+const PLAN=[
+ {n:'Days 1–3',t:'Broths and very small portions',f:1,to:3,note:'Your stomach and body chemistry need time to restart. Eat slowly, stop at the first sign of fullness, keep sugar and bread out for now, and keep drinking water between meals.',m:[
+  ['Breakfast','8:00','1 cup (250 ml) warm bone broth or vegetable broth, salted.'],
+  ['Lunch','12:30','½ cup plain unsweetened yogurt or kefir.'],
+  ['Dinner','18:00','1 cup broth with a few soft-cooked vegetables (zucchini, carrot, spinach) blended in.']]},
+ {n:'Days 4–7',t:'Soft foods',f:4,to:7,note:'Add soft protein and a little healthy fat. Portions are still small, about the size of your palm or less.',m:[
+  ['Breakfast','8:00','1 egg, soft-scrambled or fried in a teaspoon of olive oil.'],
+  ['Lunch','12:30','Small bowl of vegetable soup, or ½ avocado mashed with salt and lemon.'],
+  ['Dinner','18:00','60 g steamed white fish or tofu with ½ cup cooked zucchini or spinach.'],
+  ['Snack','15:30','½ cup plain yogurt.']]},
+ {n:'Days 8–14',t:'Small regular meals',f:8,to:14,note:'Bring in starches and fruit slowly, one new food at a time, so you can tell what sits well.',m:[
+  ['Breakfast','8:00','2 eggs fried in olive oil with sautéed spinach or tomatoes.'],
+  ['Lunch','12:30','Lentil or chicken soup with vegetables.'],
+  ['Dinner','18:00','100 g salmon or chicken, ½ cup rice or potato, cooked vegetables.'],
+  ['Snack','15:30','A small handful of nuts or a piece of fruit.']]},
+ {n:'Day 15 onward',t:'Everyday meals',f:15,to:Infinity,note:'Normal-sized meals built around protein and vegetables help you keep the weight you lost. Keep logging your weigh-ins to watch for a rebound.',m:[
+  ['Breakfast','8:00','2–3 eggs in olive oil with whole-grain toast, or Greek yogurt with berries and oats.'],
+  ['Lunch','12:30','A big salad with beans, chicken or tuna, olive oil and lemon.'],
+  ['Dinner','18:30','Palm-sized protein (fish, chicken, beef, tofu), half a plate of vegetables, a fist of rice, potatoes or whole grains.'],
+  ['Snack','15:30','Fruit, nuts, or vegetables with hummus.']]}];
+const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2500,gw:null,meals:{}},days:{},sel:ds(new Date())};
+let col=null,ready=false,mood=0,tags=new Set(),mp=null,editing=false;
+const q={};
+
+const toW=kg=>S.set.unit==='lb'?kg*2.20462:kg, fromW=v=>S.set.unit==='lb'?v/2.20462:v;
+const fW=kg=>kg==null?'–':toW(kg).toFixed(1)+' '+S.set.unit;
+const toV=ml=>S.set.wu==='oz'?ml/29.5735:ml, fromV=v=>S.set.wu==='oz'?v*29.5735:v;
+const fV=ml=>Math.round(toV(ml)).toLocaleString()+' '+(S.set.wu==='oz'?'oz':'ml');
+const day=d=>S.days[d]||(S.days[d]={date:d,water:[],checks:[]});
+const has=d=>{const x=S.days[d];return x&&(x.kg!=null||x.water.length||x.checks.length)};
+const wSum=d=>(S.days[d]?.water||[]).reduce((a,w)=>a+w.ml,0);
+const dayNo=d=>diff(S.set.start,d)+1;
+const fmtD=d=>pd(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const status=t=>$('status').textContent=t;
+
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify({set:S.set,days:S.days}))}catch(e){}}
+function persist(id,obj){
+  if(!col){saveLocal();return}
+  const data=JSON.parse(JSON.stringify(obj));
+  q[id]=(q[id]||Promise.resolve()).then(()=>col.doc(id).set(data)).then(()=>status('Saved to your account · private to you')).catch(e=>status('Could not save, check your connection ('+(e&&e.message||e)+')'));
+}
+const saveDay=d=>persist('day-'+d,S.days[d]);
+const saveSet=()=>persist('settings',{kind:'settings',...S.set});
+
+function renderDay(){
+  const d=S.sel,n=dayNo(d),x=day(d),tot=wSum(d);
+  $('dayTitle').textContent=(n>=1&&n<=DAYS?'Day '+n+' of '+DAYS:n<1?'Before your fast':'Refeeding day '+(n-DAYS))+' · '+fmtD(d)+(d===ds(new Date())?' · today':'');
+  $('wTot').textContent=Math.round(toV(tot)).toLocaleString();
+  $('wGoal').textContent=(S.set.wu==='oz'?'fl oz':'ml')+' of '+fV(S.set.goal)+' goal';
+  const cap=Math.max(S.set.goal*1.25,tot),r=Math.min(tot/cap,1);
+  $('lvl').style.transform='translateY('+(244-r*226)+'px)';
+  const gy=244-(S.set.goal/cap)*226; $('goalLine').setAttribute('y1',gy);$('goalLine').setAttribute('y2',gy);
+  const qs=S.set.wu==='oz'?[8,12,16]:[250,500,750];
+  $('quick').innerHTML=qs.map(v=>`<button data-q="${v}">+ ${v} ${S.set.wu==='oz'?'oz':'ml'}</button>`).join('');
+  $('wAmt').placeholder='Amount ('+(S.set.wu==='oz'?'oz':'ml')+')';
+  $('wList').innerHTML=x.water.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(w=>`<li><span class="t">${esc(w.t)}</span><span>${esc(fV(w.ml))}</span><button class="x" data-dw="${esc(w.id)}" aria-label="Remove drink">Remove</button></li>`).join('')||'<li class="mute" style="border:0">No drinks logged yet.</li>';
+  $('kg').placeholder='Weight ('+S.set.unit+')';
+  $('kg').value=x.kg!=null?toW(x.kg).toFixed(1):'';
+  $('kgNote').textContent=x.kg!=null?'Logged '+fW(x.kg)+(x.kgT?' at '+x.kgT:''):'Weigh at the same time each day, ideally after waking.';
+  $('moods').innerHTML=MOODS.map((m,i)=>`<button class="mood" data-m="${i+1}" aria-pressed="${mood===i+1}">${m}</button>`).join('');
+  $('tags').innerHTML=TAGS.map(t=>`<button class="chip${WARN.includes(t)?' warn':''}" data-t="${esc(t)}" aria-pressed="${tags.has(t)}">${esc(t)}</button>`).join('');
+  $('cList').innerHTML=x.checks.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(c=>`<li><span class="t">${esc(c.t)}</span><span><b>${esc(MOODS[c.m-1]||'')}</b>${c.tags&&c.tags.length?' · '+esc(c.tags.join(', ')):''}${c.note?'<br>'+esc(c.note):''}</span><button class="x" data-dc="${esc(c.id)}" aria-label="Remove check-in">Remove</button></li>`).join('')||'<li class="mute" style="border:0">No check-ins yet today.</li>';
+  const flagged=x.checks.some(c=>(c.tags||[]).some(t=>WARN.includes(t)))||[...tags].some(t=>WARN.includes(t));
+  $('alert').style.display=flagged?'block':'none';
+  $('alert').textContent='You have logged a warning sign. Stop fasting and contact a doctor now. For fainting, chest pain, a racing heartbeat or confusion, call 911 (or your local emergency number).';
+  for(const id of['wTime','kgT','cTime'])if(!$(id).value)$(id).value=nowT();
+}
+
+function renderStats(){
+  const ds_=Object.keys(S.days).filter(has).sort(),ws=ds_.filter(d=>S.days[d].kg!=null);
+  const first=ws.length?S.days[ws[0]].kg:null,last=ws.length?S.days[ws[ws.length-1]].kg:null;
+  const ch=first!=null?last-first:null,wd=ds_.filter(d=>wSum(d)>0);
+  const avg=wd.length?wd.reduce((a,d)=>a+wSum(d),0)/wd.length:0;
+  const n=Math.min(Math.max(dayNo(ds(new Date())),0),DAYS);
+  const items=[['Day of fast',n?n+' / '+DAYS:'Not started'],['Starting weight',fW(first)],['Latest weight',fW(last)],['Change',ch==null?'–':(ch>0?'+':'')+toW(ch).toFixed(1)+' '+S.set.unit],['Avg water / day',wd.length?fV(avg):'–'],['Days logged',ds_.length]];
+  $('stats').innerHTML=items.map(([k,v])=>`<div><span class="mute">${k}</span><b>${esc(v)}</b></div>`).join('');
+}
+
+function renderCal(){
+  const today=ds(new Date());let h='';
+  for(let i=0;i<DAYS;i++){const d=addD(S.set.start,i),x=S.days[d],r=Math.min(wSum(d)/S.set.goal,1);
+    h+=`<button data-d="${d}" class="${d>today?'fut ':''}${d===today?'today ':''}${d===S.sel?'sel':''}" aria-label="Day ${i+1}, ${fmtD(d)}"><i style="height:${r*100}%"></i><span class="n">${i+1}</span><span>${x&&x.kg!=null?toW(x.kg).toFixed(1):''}</span></button>`}
+  $('cal').innerHTML=h;
+}
+
+function renderLog(){
+  const rows=Object.keys(S.days).filter(has).sort().reverse();
+  $('log').innerHTML=rows.map(d=>{const x=S.days[d],ms=x.checks.map(c=>c.m).filter(Boolean),avg=ms.length?MOODS[Math.round(ms.reduce((a,b)=>a+b,0)/ms.length)-1]:'',notes=x.checks.map(c=>[c.note,...(c.tags||[])].filter(Boolean).join(', ')).filter(Boolean).join(' · ');
+    return `<tr><td>${dayNo(d)}</td><td>${esc(fmtD(d))}</td><td class="num">${esc(fW(x.kg))}</td><td class="num">${esc(x.kgT||'')}</td><td class="num">${esc(fV(wSum(d)))}</td><td>${esc(avg)}</td><td>${esc(notes)}</td></tr>`}).join('');
+  $('empty').textContent=rows.length?'':'Nothing logged yet. Your days will show up here.';
+}
+
+const svg=$('chart');
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const sm=W<520,l=sm?34:48,r=12,t=14,b=26,iw=W-l-r,bw=iw/DAYS,x=i=>l+(i+.5)*bw;
+  const pts=[],bars=[];let mx=S.set.goal;
+  for(let i=0;i<DAYS;i++){const d=addD(S.set.start,i),w=wSum(d);mx=Math.max(mx,w);if(S.days[d]&&S.days[d].kg!=null)pts.push([i,toW(S.days[d].kg)]);bars.push(w)}
+  const bh=(H-t-b)*.38,by=H-b,ys=v=>by-v/mx*bh;
+  let s=bars.map((w,i)=>w?`<rect x="${x(i)-bw*.35}" y="${ys(w)}" width="${bw*.7}" height="${by-ys(w)}" rx="2" fill="var(--aqua)" opacity=".55"/>`:'').join('');
+  s+=`<line x1="${l}" x2="${W-r}" y1="${ys(S.set.goal)}" y2="${ys(S.set.goal)}" stroke="var(--aqua)" stroke-dasharray="4 4"/>`;
+  for(const k of[1,10,20,30,40,50,60])if(!sm||k%20===0||k===1)s+=`<text x="${x(k-1)}" y="${H-6}" text-anchor="middle" font-size="12" fill="var(--mute)">${sm?k:'Day '+k}</text>`;
+  const gv=S.set.gw!=null?toW(S.set.gw):null;
+  if(pts.length){let lo=Math.min(...pts.map(p=>p[1]),gv??Infinity),hi=Math.max(...pts.map(p=>p[1]));if(hi-lo<2){lo-=1;hi+=1}
+    const top=t,bot=by-bh-16,yw=v=>bot-(v-lo)/(hi-lo)*(bot-top);
+    for(const v of[lo,(lo+hi)/2,hi])s+=`<line x1="${l}" x2="${W-r}" y1="${yw(v)}" y2="${yw(v)}" stroke="var(--line)"/><text x="${l-6}" y="${yw(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v.toFixed(sm?0:1)}</text>`;
+    if(gv!=null&&gv<=hi)s+=`<line x1="${l}" x2="${W-r}" y1="${yw(gv)}" y2="${yw(gv)}" stroke="var(--coral)" stroke-dasharray="6 5"/><text x="${W-r}" y="${yw(gv)-6}" text-anchor="end" font-size="12" fill="var(--coral)">Goal ${gv.toFixed(1)}</text>`;
+    s+=`<polyline points="${pts.map(p=>x(p[0])+','+yw(p[1])).join(' ')}" fill="none" stroke="var(--sea2)" stroke-width="2.5" stroke-linejoin="round"/>`;
+    s+=pts.map(p=>`<circle cx="${x(p[0])}" cy="${yw(p[1])}" r="${sm?2.5:3.5}" fill="var(--bg)" stroke="var(--sea2)" stroke-width="2"/>`).join('');
+  }else s+=`<text x="${l+iw/2}" y="${(H-bh)/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Log a weigh-in to start the line</text>`;
+  svg.innerHTML=s;
+}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+function wts(){return Object.keys(S.days).filter(d=>S.days[d].kg!=null).sort()}
+function renderProg(){
+  const ws=wts(),gw=S.set.gw,first=ws.length?S.days[ws[0]].kg:null,last=ws.length?S.days[ws[ws.length-1]].kg:null;
+  const today=ds(new Date()),n=Math.min(Math.max(dayNo(today),0),DAYS),left=DAYS-n,u=S.set.unit;
+  if(document.activeElement!==$('gwIn'))$('gwIn').value=gw!=null?toW(gw).toFixed(1):'';$('gwIn').placeholder=u;
+  $('pMark').style.left='calc('+(n/DAYS*100)+'% - 1px)';
+  if(gw==null){$('pTxt').textContent='Set a goal weight';$('pFill').style.width='0';$('pSub').textContent='Enter the weight you are aiming for by day 60 and the bar will fill as you log weigh-ins.';$('track').setAttribute('aria-valuenow',0);return}
+  if(first==null){$('pTxt').textContent='Goal '+fW(gw);$('pFill').style.width='0';$('pSub').textContent='Log your first weigh-in to start the bar.';return}
+  const tot=first-gw,done=first-last,pct=tot>0?Math.max(0,Math.min(100,done/tot*100)):(last<=gw?100:0),rem=last-gw;
+  $('pFill').style.width=pct+'%';$('track').setAttribute('aria-valuenow',Math.round(pct));
+  $('pTxt').textContent=tot<=0?'Goal is at or above your starting weight':Math.round(pct)+'% · '+toW(Math.max(done,0)).toFixed(1)+' of '+toW(tot).toFixed(1)+' '+u+' lost';
+  const exp=tot*n/DAYS,pace=rem<=0?'Goal reached.':left>0?toW(rem).toFixed(1)+' '+u+' left · '+left+' days to go'+(done>=exp?' · on or ahead of pace':' · behind an even pace'):toW(rem).toFixed(1)+' '+u+' left';
+  $('pSub').textContent='Start '+fW(first)+' → latest '+fW(last)+' → goal '+fW(gw)+' · '+pace+'. The coral mark shows where an even pace would put you today.';
+}
+const phaseOf=r=>PLAN.findIndex(p=>r>=p.f&&r<=p.to);
+const mText=(i,k)=>S.set.meals&&S.set.meals[i+'-'+k]!=null?S.set.meals[i+'-'+k]:PLAN[i].m.find(m=>m[0]===k)[2];
+function renderPlan(){
+  const rd=dayNo(S.sel)-DAYS,cur=rd>=1?phaseOf(rd):-1;if(mp==null)mp=cur>=0?cur:0;
+  const P=PLAN[mp],x=S.days[S.sel];
+  $('mpSub').textContent=rd>=1?'Showing '+fmtD(S.sel)+', refeeding day '+rd+'.':'Starts '+fmtD(addD(S.set.start,DAYS))+', the day after day '+DAYS+'.';
+  $('mpTabs').innerHTML=PLAN.map((p,i)=>`<button role="tab" data-ph="${i}" aria-selected="${i===mp}">${p.n}${i===cur?' · now':''}</button>`).join('');
+  $('mpNote').innerHTML='<b>'+P.t+'.</b> '+P.note;
+  $('meals').innerHTML=P.m.map(([k,tm])=>`<div class="meal"><div class="row" style="justify-content:space-between"><h3>${k}</h3><span class="tm">around ${tm}</span></div>${editing?`<textarea data-k="${mp}-${k}" aria-label="${k}">${esc(mText(mp,k))}</textarea>`:`<p>${esc(mText(mp,k))}</p>`}${mp===cur&&!editing?`<button class="eat" data-eat="${k}" aria-pressed="${!!(x&&x.ate&&x.ate[k])}">${x&&x.ate&&x.ate[k]?'Eaten ✓':'Mark as eaten'}</button>`:''}</div>`).join('');
+  $('mpEdit').textContent=editing?'Save plan':'Edit plan';$('mpReset').hidden=!editing;
+}
+function renderSet(){$('sStart').value=S.set.start;$('sUnit').value=S.set.unit;$('sWu').value=S.set.wu;$('sGoal').value=Math.round(toV(S.set.goal))}
+function render(){renderPlan();renderProg();renderDay();renderStats();renderCal();renderLog();draw();renderSet()}
+
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function addWater(v){const ml=fromV(+v);if(!(ml>0))return;day(S.sel).water.push({id:uid(),t:$('wTime').value||nowT(),ml:Math.round(ml)});$('wAmt').value='';$('wTime').value=nowT();saveDay(S.sel);render()}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d){S.sel=b.dataset.d;mood=0;tags.clear();mp=null;render();window.scrollTo({top:0,behavior:'smooth'});return}
+  if(b.dataset.ph){mp=+b.dataset.ph;if(editing)keepEdits();renderPlan();return}
+  if(!ready)return;
+  if(b.dataset.eat){const x=day(S.sel);x.ate={...(x.ate||{})};x.ate[b.dataset.eat]=!x.ate[b.dataset.eat];saveDay(S.sel);render();return}
+  if(b.dataset.q)addWater(b.dataset.q);
+  else if(b.dataset.dw){const x=day(S.sel);x.water=x.water.filter(w=>w.id!==b.dataset.dw);saveDay(S.sel);render()}
+  else if(b.dataset.dc){const x=day(S.sel);x.checks=x.checks.filter(c=>c.id!==b.dataset.dc);saveDay(S.sel);render()}
+  else if(b.dataset.m){mood=mood===+b.dataset.m?0:+b.dataset.m;renderDay()}
+  else if(b.dataset.t){tags.has(b.dataset.t)?tags.delete(b.dataset.t):tags.add(b.dataset.t);renderDay()}
+});
+$('wAdd').onclick=()=>addWater($('wAmt').value);
+$('wAmt').onkeydown=e=>{if(e.key==='Enter')addWater($('wAmt').value)};
+$('kgSave').onclick=()=>{const v=parseFloat($('kg').value),x=day(S.sel);if(isNaN(v)){delete x.kg;delete x.kgT}else{x.kg=+fromW(v).toFixed(3);x.kgT=$('kgT').value||nowT()}saveDay(S.sel);render()};
+$('cAdd').onclick=()=>{const note=$('cNote').value.trim();if(!mood&&!tags.size&&!note){$('cNote').focus();return}
+  day(S.sel).checks.push({id:uid(),t:$('cTime').value||nowT(),m:mood,tags:[...tags],note});mood=0;tags.clear();$('cNote').value='';$('cTime').value=nowT();saveDay(S.sel);render()};
+const go=n=>{S.sel=addD(S.sel,n);mood=0;tags.clear();mp=null;render()};
+function keepEdits(){S.set.meals={...(S.set.meals||{})};for(const t of document.querySelectorAll('#meals textarea')){const[i,k]=[+t.dataset.k.split('-')[0],t.dataset.k.slice(t.dataset.k.indexOf('-')+1)],def=PLAN[i].m.find(m=>m[0]===k)[2],v=t.value.trim();if(!v||v===def)delete S.set.meals[t.dataset.k];else S.set.meals[t.dataset.k]=v}}
+$('mpEdit').onclick=()=>{if(!ready)return;if(editing){keepEdits();saveSet()}editing=!editing;renderPlan()};
+$('mpReset').onclick=()=>{for(const k of Object.keys(S.set.meals||{}))if(k.startsWith(mp+'-'))delete S.set.meals[k];renderPlan()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);$('todayBtn').onclick=()=>{S.sel=ds(new Date());mp=null;render()};
+$('gwSave').onclick=()=>{if(!ready)return;const v=parseFloat($('gwIn').value);S.set.gw=isNaN(v)?null:+fromW(v).toFixed(3);saveSet();$('gwIn').blur();render()};
+$('gwIn').onkeydown=e=>{if(e.key==='Enter')$('gwSave').click()};
+$('sStart').onchange=e=>{if(e.target.value){S.set.start=e.target.value;saveSet();render()}};
+$('sUnit').onchange=e=>{S.set.unit=e.target.value;saveSet();render()};
+$('sWu').onchange=e=>{S.set.wu=e.target.value;saveSet();render()};
+$('sGoal').onchange=e=>{const v=fromV(+e.target.value);if(v>0){S.set.goal=Math.round(v);saveSet();render()}};
+$('csv').onclick=async()=>{const rows=[['Day','Date','Weight ('+S.set.unit+')','Weigh-in time','Water ('+S.set.wu+')','Check-ins']];
+  for(const d of Object.keys(S.days).filter(has).sort()){const x=S.days[d];rows.push([dayNo(d),d,x.kg!=null?toW(x.kg).toFixed(1):'',x.kgT||'',Math.round(toV(wSum(d))),x.checks.map(c=>c.t+' '+(MOODS[c.m-1]||'')+' '+[...(c.tags||[]),c.note].filter(Boolean).join('; ')).join(' | ')])}
+  const t=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  try{await navigator.clipboard.writeText(t);$('csv').textContent='Copied'}catch(e){$('csv').textContent='Copy blocked'}setTimeout(()=>$('csv').textContent='Copy as CSV',1800)};
+
+function useLocal(msg){try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o){Object.assign(S.set,o.set||{});S.days=o.days||{}}}catch(e){}
+  ready=true;$('fs').disabled=false;status(msg);render()}
+render();
+(async()=>{
+  const slow=setTimeout(()=>status('Still connecting to your saved log…'),10000);
+  try{
+    const db=window.claude&&claude.use?await claude.use('db'):null;
+    const u=db&&await claude.use('user');const id=u&&await u.id();
+    if(!db||!id){clearTimeout(slow);useLocal('Your log is saved in this browser on this device.');return}
+    col=db.collection('data/users/'+id);
+    col.onSnapshot(snap=>{clearTimeout(slow);
+      for(const doc of snap.docs){const v=doc.data();if(v.kind==='settings')Object.assign(S.set,{start:v.start,unit:v.unit,wu:v.wu,goal:v.goal,gw:v.gw??null,meals:{...(v.meals||{})}});else if(v.date)S.days[v.date]={water:[],checks:[],...v,water:[...(v.water||[])],checks:[...(v.checks||[])]}}
+      if(!snap.metadata||!snap.metadata.fromCache||ready){if(!ready)status('Saved to your account · private to you');ready=true;$('fs').disabled=false}
+      render()},e=>{clearTimeout(slow);status('Could not load your saved log ('+(e&&e.message||e)+'). Reload to try again.')});
+  }catch(e){clearTimeout(slow);useLocal('Your log is saved in this browser on this device.')}
+})();
+}
+</script>
+</body></html>
