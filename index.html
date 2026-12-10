@@ -45,7 +45,7 @@ input,select,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border
 .chip.warn[aria-pressed=true]{background:var(--coral)!important;color:#fff!important;border-color:var(--coral)}
 .mood{flex:1 1 0;padding:0 4px;font-size:14px}
 ul.ent{list-style:none;margin:10px 0 0;padding:0}ul.ent li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-top:1px solid #ffffff1f}
-ul.ent .t{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;min-width:3.2em}
+ul.ent .t{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;min-width:4.9em}
 .elr{display:grid;grid-template-columns:6.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;margin:6px 0}
 .elr .tr{height:10px;background:#ffffff22;border-radius:99px;overflow:hidden}.elr .tr i{display:block;height:100%;background:#b9f1fa;border-radius:99px;transition:width .5s}
 .elr b{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
@@ -228,10 +228,10 @@ pre,.scroll{overflow-x:auto}
   <p style="max-width:70ch;margin:0 0 14px">Add these to your phone's calendar and it will remind you every day for the 60 days, starting Dec 11. On iPhone, tap the button in Safari, then <b>Add All</b>. On Android, open the file with Google Calendar.</p>
   <a class="btnlink" href="https://lorettanwaj.github.io/water-fast-log/reminders.ics">Add reminders to my calendar</a>
   <div class="scroll" style="margin-top:16px"><table><thead><tr><th>Time</th><th>Reminder</th></tr></thead><tbody>
-  <tr><td class="num">7:00</td><td>Weigh in, then matcha + shiitake</td></tr><tr><td class="num">8:00</td><td>Water 400 ml</td></tr><tr><td class="num">9:00</td><td>Iron 65 mg</td></tr>
-  <tr><td class="num">10:00</td><td>Water 400 ml + pinch of sea salt</td></tr><tr><td class="num">12:00</td><td>Water 400 ml + vitamin D3</td></tr><tr><td class="num">14:00</td><td>Water 400 ml + pinch of sea salt</td></tr>
-  <tr><td class="num">16:00</td><td>Water 400 ml</td></tr><tr><td class="num">18:00</td><td>Water 400 ml + pinch of sea salt</td></tr><tr><td class="num">19:00</td><td>How are you feeling? Log a check-in</td></tr>
-  <tr><td class="num">20:00</td><td>Water 300 ml (2.7 L total)</td></tr><tr><td class="num">21:00</td><td>Magnesium glycinate 200 mg + Yogi ginger tea</td></tr></tbody></table></div>
+  <tr><td class="num">7:00 AM</td><td>Weigh in, then matcha + shiitake</td></tr><tr><td class="num">8:00 AM</td><td>Water 400 ml</td></tr><tr><td class="num">9:00 AM</td><td>Iron 65 mg</td></tr>
+  <tr><td class="num">10:00 AM</td><td>Water 400 ml + pinch of sea salt</td></tr><tr><td class="num">12:00 PM</td><td>Water 400 ml + vitamin D3</td></tr><tr><td class="num">2:00 PM</td><td>Water 400 ml + pinch of sea salt</td></tr>
+  <tr><td class="num">4:00 PM</td><td>Water 400 ml</td></tr><tr><td class="num">6:00 PM</td><td>Water 400 ml + pinch of sea salt</td></tr><tr><td class="num">7:00 PM</td><td>How are you feeling? Log a check-in</td></tr>
+  <tr><td class="num">8:00 PM</td><td>Water 300 ml (2.7 L total)</td></tr><tr><td class="num">9:00 PM</td><td>Magnesium glycinate 200 mg + Yogi ginger tea</td></tr></tbody></table></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap two">
@@ -251,6 +251,7 @@ const ds=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const t12=t=>{if(!/^\d{1,2}:\d{2}$/.test(t||''))return t||'';let[h,m]=t.split(':').map(Number);const ap=h<12?'AM':'PM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
 const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
@@ -344,31 +345,31 @@ function renderDay(){
   const qs=S.set.wu==='oz'?[8,12,16]:[250,500,750];
   $('quick').innerHTML=qs.map(v=>`<button data-q="${v}">+ ${v} ${S.set.wu==='oz'?'oz':'ml'}</button>`).join('');
   $('wAmt').placeholder='Amount ('+(S.set.wu==='oz'?'oz':'ml')+')';
-  $('wList').innerHTML=x.water.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(w=>`<li><span class="t">${esc(w.t)}</span><span>${esc(fV(w.ml))}</span><button class="x" data-dw="${esc(w.id)}" aria-label="Remove drink">Remove</button></li>`).join('')||'<li class="mute" style="border:0">No drinks logged yet.</li>';
+  $('wList').innerHTML=x.water.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(w=>`<li><span class="t">${esc(t12(w.t))}</span><span>${esc(fV(w.ml))}</span><button class="x" data-dw="${esc(w.id)}" aria-label="Remove drink">Remove</button></li>`).join('')||'<li class="mute" style="border:0">No drinks logged yet.</li>';
   $('kg').placeholder='Weight ('+S.set.unit+')';
   $('kg').value=x.kg!=null?toW(x.kg).toFixed(1):'';
-  $('kgNote').textContent=x.kg!=null?'Logged '+fW(x.kg)+(x.kgT?' at '+x.kgT:''):'Weigh at the same time each day, ideally after waking.';
+  $('kgNote').textContent=x.kg!=null?'Logged '+fW(x.kg)+(x.kgT?' at '+t12(x.kgT):''):'Weigh at the same time each day, ideally after waking.';
   $('moods').innerHTML=MOODS.map((m,i)=>`<button class="mood" data-m="${i+1}" aria-pressed="${mood===i+1}">${m}</button>`).join('');
   $('tags').innerHTML=TAGS.map(t=>`<button class="chip${WARN.includes(t)?' warn':''}" data-t="${esc(t)}" aria-pressed="${tags.has(t)}">${esc(t)}</button>`).join('');
-  $('cList').innerHTML=x.checks.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(c=>`<li><span class="t">${esc(c.t)}</span><span><b>${esc(MOODS[c.m-1]||'')}</b>${c.tags&&c.tags.length?' · '+esc(c.tags.join(', ')):''}${c.note?'<br>'+esc(c.note):''}</span><button class="x" data-dc="${esc(c.id)}" aria-label="Remove check-in">Remove</button></li>`).join('')||'<li class="mute" style="border:0">No check-ins yet today.</li>';
+  $('cList').innerHTML=x.checks.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(c=>`<li><span class="t">${esc(t12(c.t))}</span><span><b>${esc(MOODS[c.m-1]||'')}</b>${c.tags&&c.tags.length?' · '+esc(c.tags.join(', ')):''}${c.note?'<br>'+esc(c.note):''}</span><button class="x" data-dc="${esc(c.id)}" aria-label="Remove check-in">Remove</button></li>`).join('')||'<li class="mute" style="border:0">No check-ins yet today.</li>';
   const flagged=x.checks.some(c=>(c.tags||[]).some(t=>WARN.includes(t)))||[...tags].some(t=>WARN.includes(t));
   $('alert').style.display=flagged?'block':'none';
   $('alert').textContent='You have logged a warning sign. Stop fasting and contact a doctor now. For fainting, chest pain, a racing heartbeat or confusion, call 911 (or your local emergency number).';
   const G=S.set.el||{},els=(x.el||[]);
   $('elBars').innerHTML=EL.map(([k,n])=>{const v=elSum(d,k),g=G[k];return `<div class="elr"><span>${n}</span><span class="tr"><i style="width:${g?Math.min(v/g*100,100):0}%"></i></span><b>${Math.round(v).toLocaleString()}${g?' / '+Math.round(g).toLocaleString():''} mg</b></div>`}).join('')+(G.na||G.k||G.mg?'':'<div class="mute">Set daily targets below to fill the bars.</div>');
   $('elQuick').innerHTML=ELQ.map(([n],i)=>`<button data-elq="${i}">+ ${n}</button>`).join('');
-  $('elList').innerHTML=els.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(e=>`<li><span class="t">${esc(e.t)}</span><span>${e.label?'<b>'+esc(e.label)+'</b><br>':''}${esc(elTxt(e))}</span><button class="x" data-del="${esc(e.id)}" aria-label="Remove electrolyte entry">Remove</button></li>`).join('')||'<li class="mute" style="border:0">Nothing logged yet.</li>';
+  $('elList').innerHTML=els.slice().sort((a,b)=>a.t.localeCompare(b.t)).map(e=>`<li><span class="t">${esc(t12(e.t))}</span><span>${e.label?'<b>'+esc(e.label)+'</b><br>':''}${esc(elTxt(e))}</span><button class="x" data-del="${esc(e.id)}" aria-label="Remove electrolyte entry">Remove</button></li>`).join('')||'<li class="mute" style="border:0">Nothing logged yet.</li>';
   for(const[k,id]of[['na','gNa'],['k','gK'],['mg','gMg']])if(document.activeElement!==$(id))$(id).value=G[k]||'';
   const sp=S.set.sup||[],tk=x.took||{};
   $('supCount').textContent=sp.length?sp.filter(z=>tk[z.id]).length+' of '+sp.length+' taken':'';
-  $('supRows').innerHTML=sp.map(z=>`<button class="sup" data-sup="${esc(z.id)}" aria-pressed="${!!tk[z.id]}"><span>${esc(z.name||'Supplement')}<small>${esc([z.dose,z.mg>0?z.mg+' mg magnesium':''].filter(Boolean).join(' · ')||'Add the dose in Edit supplements')}</small></span><span class="st">${tk[z.id]?'Taken '+esc(tk[z.id])+' ✓':'Tap when taken'}</span></button>`).join('')||'<div class="mute" style="margin-top:8px">No supplements yet. Add them below.</div>';
+  $('supRows').innerHTML=sp.map(z=>`<button class="sup" data-sup="${esc(z.id)}" aria-pressed="${!!tk[z.id]}"><span>${esc(z.name||'Supplement')}<small>${esc([z.dose,z.mg>0?z.mg+' mg magnesium':''].filter(Boolean).join(' · ')||'Add the dose in Edit supplements')}</small></span><span class="st">${tk[z.id]?'Taken '+esc(t12(tk[z.id]))+' ✓':'Tap when taken'}</span></button>`).join('')||'<div class="mute" style="margin-top:8px">No supplements yet. Add them below.</div>';
   if(!$('supEd').contains(document.activeElement))renderSupEdit();
   const bl=(x.bath||[]).slice().sort((a,b)=>a.t.localeCompare(b.t));
   $('bCount').textContent=bTxt(d);
   $('uCol').innerHTML=UC.map(([n,c],i)=>`<button class="uc" data-uc="${i}" style="background:${c}" aria-pressed="${uc===i}" aria-label="${n}" title="${n}"></button>`).join('');
   const lp=bl.filter(e=>e.k==='pee'&&e.c>=0).pop();
   $('bHint').textContent=lp&&lp.c>=3?'Dark urine often means you need more water. If it stays dark or brown, call your doctor.':'Pale yellow usually means you are well hydrated.';
-  $('bList').innerHTML=bl.map(e=>`<li><span class="t">${esc(e.t)}</span><span>${e.k==='pee'?(e.c>=0?'<span class="dot" style="background:'+UC[e.c][1]+'"></span>':'')+'Pee'+(e.c>=0?' · '+UC[e.c][0]:''):'Bowel movement'}</span><button class="x" data-db="${esc(e.id)}" aria-label="Remove entry">Remove</button></li>`).join('')||'<li class="mute" style="border:0">Nothing logged yet.</li>';
+  $('bList').innerHTML=bl.map(e=>`<li><span class="t">${esc(t12(e.t))}</span><span>${e.k==='pee'?(e.c>=0?'<span class="dot" style="background:'+UC[e.c][1]+'"></span>':'')+'Pee'+(e.c>=0?' · '+UC[e.c][0]:''):'Bowel movement'}</span><button class="x" data-db="${esc(e.id)}" aria-label="Remove entry">Remove</button></li>`).join('')||'<li class="mute" style="border:0">Nothing logged yet.</li>';
   for(const id of['wTime','kgT','cTime','elT','bT'])if(!$(id).value)$(id).value=nowT();
 }
 
@@ -392,7 +393,7 @@ function renderCal(){
 function renderLog(){
   const rows=Object.keys(S.days).filter(has).sort().reverse();
   $('log').innerHTML=rows.map(d=>{const x=S.days[d],ms=x.checks.map(c=>c.m).filter(Boolean),avg=ms.length?MOODS[Math.round(ms.reduce((a,b)=>a+b,0)/ms.length)-1]:'',notes=x.checks.map(c=>[c.note,...(c.tags||[])].filter(Boolean).join(', ')).filter(Boolean).join(' · ');
-    return `<tr><td>${dayNo(d)}</td><td>${esc(fmtD(d))}</td><td class="num">${esc(fW(x.kg))}</td><td class="num">${esc(x.kgT||'')}</td><td class="num">${esc(fV(wSum(d)))}</td><td>${esc(elTxt({na:elSum(d,'na'),k:elSum(d,'k'),mg:elSum(d,'mg')}))}</td><td>${esc(supTaken(d).map(z=>z.name).join(', '))}</td><td>${esc(bTxt(d))}</td><td>${esc(avg)}</td><td>${esc(notes)}</td></tr>`}).join('');
+    return `<tr><td>${dayNo(d)}</td><td>${esc(fmtD(d))}</td><td class="num">${esc(fW(x.kg))}</td><td class="num">${esc(t12(x.kgT||''))}</td><td class="num">${esc(fV(wSum(d)))}</td><td>${esc(elTxt({na:elSum(d,'na'),k:elSum(d,'k'),mg:elSum(d,'mg')}))}</td><td>${esc(supTaken(d).map(z=>z.name).join(', '))}</td><td>${esc(bTxt(d))}</td><td>${esc(avg)}</td><td>${esc(notes)}</td></tr>`}).join('');
   $('empty').textContent=rows.length?'':'Nothing logged yet. Your days will show up here.';
 }
 
@@ -442,7 +443,7 @@ function renderPlan(){
   $('mpSub').textContent=rd>=1?'Showing '+fmtD(S.sel)+', refeeding day '+rd+'.':'Starts '+fmtD(addD(S.set.start,DAYS))+', the day after day '+DAYS+'.';
   $('mpTabs').innerHTML=PLAN.map((p,i)=>`<button role="tab" data-ph="${i}" aria-selected="${i===mp}">${p.n}${i===cur?' · now':''}</button>`).join('');
   $('mpNote').innerHTML='<b>'+P.t+'.</b> '+P.note;
-  $('meals').innerHTML=ml.map(([k,tm,def])=>`<div class="meal"><div class="row" style="justify-content:space-between"><h3>${k}</h3><span class="tm">${/^\d/.test(tm)?'around '+tm:tm}</span></div>${editing?`<textarea data-k="${kp+k}" data-def="${esc(def)}" aria-label="${k}">${esc(mText(kp+k,def))}</textarea>`:`<p>${esc(mText(kp+k,def))}</p>`}${live&&!editing?`<button class="eat" data-eat="${k}" aria-pressed="${!!(x&&x.ate&&x.ate[k])}">${x&&x.ate&&x.ate[k]?'Eaten ✓':'Mark as eaten'}</button>`:''}</div>`).join('');
+  $('meals').innerHTML=ml.map(([k,tm,def])=>`<div class="meal"><div class="row" style="justify-content:space-between"><h3>${k}</h3><span class="tm">${/^\d/.test(tm)?'around '+t12(tm):tm}</span></div>${editing?`<textarea data-k="${kp+k}" data-def="${esc(def)}" aria-label="${k}">${esc(mText(kp+k,def))}</textarea>`:`<p>${esc(mText(kp+k,def))}</p>`}${live&&!editing?`<button class="eat" data-eat="${k}" aria-pressed="${!!(x&&x.ate&&x.ate[k])}">${x&&x.ate&&x.ate[k]?'Eaten ✓':'Mark as eaten'}</button>`:''}</div>`).join('');
   $('mpEdit').textContent=editing?'Save plan':'Edit plan';$('mpReset').hidden=!editing;
 }
 function renderSupEdit(){$('supEdit').innerHTML=(S.set.sup||[]).map((z,i)=>`<div class="supe"><input data-si="${i}" data-f="name" value="${esc(z.name)}" placeholder="Name" aria-label="Supplement name"><input data-si="${i}" data-f="dose" value="${esc(z.dose)}" placeholder="Dose, e.g. 1 pill" aria-label="Dose"><input data-si="${i}" data-f="mg" type="number" min="0" value="${z.mg>0?z.mg:''}" placeholder="Mg (mg)" aria-label="Elemental magnesium in mg"><button data-sr="${i}" aria-label="Remove supplement">Remove</button></div>`).join('')}
@@ -508,7 +509,7 @@ $('sUnit').onchange=e=>{S.set.unit=e.target.value;saveSet();render()};
 $('sWu').onchange=e=>{S.set.wu=e.target.value;saveSet();render()};
 $('sGoal').onchange=e=>{const v=fromV(+e.target.value);if(v>0){S.set.goal=Math.round(v);saveSet();render()}};
 $('csv').onclick=async()=>{const rows=[['Day','Date','Weight ('+S.set.unit+')','Weigh-in time','Water ('+S.set.wu+')','Sodium (mg)','Potassium (mg)','Magnesium (mg)','Supplements taken','Pee','Bowel movements','Check-ins']];
-  for(const d of Object.keys(S.days).filter(has).sort()){const x=S.days[d];rows.push([dayNo(d),d,x.kg!=null?toW(x.kg).toFixed(1):'',x.kgT||'',Math.round(toV(wSum(d))),elSum(d,'na'),elSum(d,'k'),elSum(d,'mg'),supTaken(d).map(z=>z.name+' '+(x.took[z.id]||'')).join('; '),bCnt(d).p,bCnt(d).m,x.checks.map(c=>c.t+' '+(MOODS[c.m-1]||'')+' '+[...(c.tags||[]),c.note].filter(Boolean).join('; ')).join(' | ')])}
+  for(const d of Object.keys(S.days).filter(has).sort()){const x=S.days[d];rows.push([dayNo(d),d,x.kg!=null?toW(x.kg).toFixed(1):'',t12(x.kgT||''),Math.round(toV(wSum(d))),elSum(d,'na'),elSum(d,'k'),elSum(d,'mg'),supTaken(d).map(z=>z.name+' '+t12(x.took[z.id]||'')).join('; '),bCnt(d).p,bCnt(d).m,x.checks.map(c=>t12(c.t)+' '+(MOODS[c.m-1]||'')+' '+[...(c.tags||[]),c.note].filter(Boolean).join('; ')).join(' | ')])}
   const t=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
   try{await navigator.clipboard.writeText(t);$('csv').textContent='Copied'}catch(e){$('csv').textContent='Copy blocked'}setTimeout(()=>$('csv').textContent='Copy as CSV',1800)};
 
