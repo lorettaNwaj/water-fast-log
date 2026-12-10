@@ -127,7 +127,7 @@ pre,.scroll{overflow-x:auto}
     <div class="pane">
       <span class="lbl" style="margin-top:0">Electrolytes today</span>
       <div id="elBars"></div>
-      <span class="lbl">Quick add</span>
+      <span class="lbl">Quick add</span><div class="mute" style="margin-bottom:6px">Fine sea salt has about 560 mg sodium per ¼ tsp, coarse a little less. Check your label.</div>
       <div class="row" id="elQuick"></div>
       <div class="row" style="margin-top:8px"><input id="elNa" type="number" inputmode="numeric" min="0" placeholder="Sodium mg" aria-label="Sodium in mg"><input id="elK" type="number" inputmode="numeric" min="0" placeholder="Potassium mg" aria-label="Potassium in mg"><input id="elMg" type="number" inputmode="numeric" min="0" placeholder="Magnesium mg" aria-label="Magnesium in mg"></div>
       <div class="row" style="margin-top:8px"><input id="elT" type="time" aria-label="Time taken"><button class="pri" id="elAdd">Add</button></div>
@@ -218,7 +218,7 @@ const MOODS=['Rough','Low','Okay','Good','Great'];
 const TAGS=['Hungry','Headache','Tired','Cold','Clear-headed','Energetic','Calm','Irritable','Nauseous','Trouble sleeping','Muscle cramps','Dizzy or faint','Heart racing','Confused'];
 const WARN=['Dizzy or faint','Heart racing','Confused'];
 const EL=[['na','Sodium'],['k','Potassium'],['mg','Magnesium']];
-const ELQ=[['¼ tsp salt',{na:575}],['¼ tsp Lite Salt',{na:290,k:350}],['¼ tsp NoSalt',{k:650}],['Magnesium 200 mg',{mg:200}]];
+const ELQ=[['Pinch of sea salt',{na:140}],['¼ tsp sea salt',{na:560}],['½ tsp sea salt',{na:1120}]];
 const supMg=d=>{const t=S.days[d]?.took||{};return(S.set.sup||[]).reduce((a,x)=>a+(t[x.id]&&x.mg>0?+x.mg:0),0)};
 const elSum=(d,k)=>(S.days[d]?.el||[]).reduce((a,e)=>a+(e[k]||0),0)+(k==='mg'?supMg(d):0);
 const supTaken=d=>{const t=S.days[d]?.took||{};return(S.set.sup||[]).filter(x=>t[x.id])};
