@@ -250,25 +250,25 @@ const supTaken=d=>{const t=S.days[d]?.took||{};return(S.set.sup||[]).filter(x=>t
 const elTxt=o=>EL.filter(([k])=>o[k]).map(([k,n])=>n+' '+Math.round(o[k]).toLocaleString()+' mg').join(' · ');
 const UC=[['Clear','#eef6f8'],['Pale yellow','#f7f0a6'],['Yellow','#f2d73a'],['Dark yellow','#d9a61c'],['Amber or brown','#a8641a']];
 const PLAN=[
- {n:'Days 1–3',t:'Broths and very small portions',f:1,to:3,note:'Your stomach and body chemistry need time to restart. Eat slowly, stop at the first sign of fullness, keep sugar and bread out for now, and keep drinking water between meals.',m:[
-  ['Breakfast','8:00','1 cup (250 ml) warm bone broth or vegetable broth, salted.'],
-  ['Lunch','12:30','½ cup plain unsweetened yogurt or kefir.'],
-  ['Dinner','18:00','1 cup broth with a few soft-cooked vegetables (zucchini, carrot, spinach) blended in.']]},
- {n:'Days 4–7',t:'Soft foods',f:4,to:7,note:'Add soft protein and a little healthy fat. Portions are still small, about the size of your palm or less.',m:[
-  ['Breakfast','8:00','1 egg, soft-scrambled or fried in a teaspoon of olive oil.'],
-  ['Lunch','12:30','Small bowl of vegetable soup, or ½ avocado mashed with salt and lemon.'],
-  ['Dinner','18:00','60 g steamed white fish or tofu with ½ cup cooked zucchini or spinach.'],
-  ['Snack','15:30','½ cup plain yogurt.']]},
- {n:'Days 8–14',t:'Small regular meals',f:8,to:14,note:'Bring in starches and fruit slowly, one new food at a time, so you can tell what sits well.',m:[
-  ['Breakfast','8:00','2 eggs fried in olive oil with sautéed spinach or tomatoes.'],
-  ['Lunch','12:30','Lentil or chicken soup with vegetables.'],
-  ['Dinner','18:00','100 g salmon or chicken, ½ cup rice or potato, cooked vegetables.'],
-  ['Snack','15:30','A small handful of nuts or a piece of fruit.']]},
- {n:'Day 15 onward',t:'Everyday meals',f:15,to:Infinity,note:'Normal-sized meals built around protein and vegetables help you keep the weight you lost. Keep logging your weigh-ins to watch for a rebound.',m:[
-  ['Breakfast','8:00','2–3 eggs in olive oil with whole-grain toast, or Greek yogurt with berries and oats.'],
-  ['Lunch','12:30','A big salad with beans, chicken or tuna, olive oil and lemon.'],
-  ['Dinner','18:30','Palm-sized protein (fish, chicken, beef, tofu), half a plate of vegetables, a fist of rice, potatoes or whole grains.'],
-  ['Snack','15:30','Fruit, nuts, or vegetables with hummus.']]}];
+ {n:'Days 1–3',t:'Light broths and very small portions',f:1,to:3,note:'Your stomach and body chemistry need time to restart. Keep pepper mild, eat slowly, stop at the first sign of fullness, no swallow, rice, bread or sweet drinks yet, and keep sipping water between meals.',m:[
+  ['Breakfast','8:00','1 cup light fish or goat meat pepper soup broth, strained, with mild pepper and a little salt.'],
+  ['Lunch','12:30','½ cup plain unsweetened yogurt or nono, without fura or sugar.'],
+  ['Dinner','18:00','1 cup vegetable broth with soft-cooked ugu or efo (spinach) blended in, lightly salted.']]},
+ {n:'Days 4–7',t:'Soft foods',f:4,to:7,note:'Add soft protein and a little fat. Portions are still small, about the size of your palm or less. Still no swallow or rice.',m:[
+  ['Breakfast','8:00','½ wrap of steamed moi moi, or 1 boiled egg.'],
+  ['Lunch','12:30','Small bowl of fish pepper soup with about 60 g soft fish (catfish or croaker), mild pepper.'],
+  ['Dinner','18:00','½ cup okra soup, light on palm oil, with 60 g soft fish. No swallow yet.'],
+  ['Snack','15:30','½ cup plain yogurt or nono.']]},
+ {n:'Days 8–14',t:'Small regular meals',f:8,to:14,note:'Bring in starches and fruit slowly, one new food at a time, so you can tell what sits well. Keep portions small.',m:[
+  ['Breakfast','8:00','2 eggs scrambled Nigerian-style with tomato, onion and a little pepper, cooked in olive oil.'],
+  ['Lunch','12:30','½ cup beans porridge (ewa) with ugu, or ½ cup yam pottage (asaro).'],
+  ['Dinner','18:00','100 g grilled fish or chicken, ½ cup white or jollof rice with stew, and efo riro.'],
+  ['Snack','15:30','A small handful of groundnuts, or a few slices of pawpaw.']]},
+ {n:'Day 15 onward',t:'Everyday Nigerian meals',f:15,to:Infinity,note:'Normal-sized meals built around protein and vegetables help you keep the weight you lost. Keep swallow to a fist-sized portion, go easy on palm oil, and keep logging your weigh-ins to watch for a rebound.',m:[
+  ['Breakfast','8:00','Moi moi with 2 boiled eggs, or 3–4 akara with unsweetened pap (ogi), or boiled yam with egg sauce.'],
+  ['Lunch','12:30','Egusi or efo riro with fish or chicken, and a fist-sized portion of swallow (eba, amala or pounded yam).'],
+  ['Dinner','18:30','Grilled fish or chicken suya, half a plate of vegetables (efo, ugu, okra or garden egg), and a fist of ofada or jollof rice, or boiled plantain.'],
+  ['Snack','15:30','Garden eggs, groundnuts, tiger nuts, or fruit like orange or pawpaw.']]}];
 const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2700,gw:null,meals:{},el:{},sup:[{id:'mg',name:'Magnesium glycinate',dose:'',mg:200},{id:'vd',name:'Vitamin D3',dose:'5000 IU (Nature Made)',mg:null},{id:'fe',name:'Iron',dose:'65 mg',mg:null}]},days:{},sel:ds(new Date())};
 const SUPDEF=S.set.sup.map(z=>({...z}));
 const fixSup=a=>a.map(x=>{const d=SUPDEF.find(z=>z.id===x.id);return d&&!x.dose?{...x,dose:d.dose,mg:x.mg??d.mg}:{...x}});
