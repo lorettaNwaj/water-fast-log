@@ -243,7 +243,9 @@ const PLAN=[
   ['Lunch','12:30','A big salad with beans, chicken or tuna, olive oil and lemon.'],
   ['Dinner','18:30','Palm-sized protein (fish, chicken, beef, tofu), half a plate of vegetables, a fist of rice, potatoes or whole grains.'],
   ['Snack','15:30','Fruit, nuts, or vegetables with hummus.']]}];
-const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2500,gw:null,meals:{},el:{},sup:[{id:'mg',name:'Magnesium glycinate',dose:'',mg:null},{id:'vd',name:'Vitamin D',dose:'',mg:null},{id:'fe',name:'Iron',dose:'',mg:null}]},days:{},sel:ds(new Date())};
+const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2500,gw:null,meals:{},el:{},sup:[{id:'mg',name:'Magnesium glycinate',dose:'',mg:200},{id:'vd',name:'Vitamin D3',dose:'5000 IU (Nature Made)',mg:null},{id:'fe',name:'Iron',dose:'65 mg',mg:null}]},days:{},sel:ds(new Date())};
+const SUPDEF=S.set.sup.map(z=>({...z}));
+const fixSup=a=>a.map(x=>{const d=SUPDEF.find(z=>z.id===x.id);return d&&!x.dose?{...x,dose:d.dose,mg:x.mg??d.mg}:{...x}});
 let col=null,ready=false,mood=0,tags=new Set(),mp=null,editing=false;
 const q={};
 
@@ -419,7 +421,7 @@ $('csv').onclick=async()=>{const rows=[['Day','Date','Weight ('+S.set.unit+')','
   const t=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
   try{await navigator.clipboard.writeText(t);$('csv').textContent='Copied'}catch(e){$('csv').textContent='Copy blocked'}setTimeout(()=>$('csv').textContent='Copy as CSV',1800)};
 
-function useLocal(msg){try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o){Object.assign(S.set,o.set||{});S.days=o.days||{}}}catch(e){}
+function useLocal(msg){try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o){Object.assign(S.set,o.set||{});if(Array.isArray(S.set.sup))S.set.sup=fixSup(S.set.sup);S.days=o.days||{}}}catch(e){}
   ready=true;$('fs').disabled=false;status(msg);render()}
 render();
 (async()=>{
@@ -430,7 +432,7 @@ render();
     if(!db||!id){clearTimeout(slow);useLocal('Your log is saved in this browser on this device.');return}
     col=db.collection('data/users/'+id);
     col.onSnapshot(snap=>{clearTimeout(slow);
-      for(const doc of snap.docs){const v=doc.data();if(v.kind==='settings')Object.assign(S.set,{start:v.start,unit:v.unit,wu:v.wu,goal:v.goal,gw:v.gw??null,meals:{...(v.meals||{})},el:{...(v.el||{})},sup:Array.isArray(v.sup)?v.sup.map(x=>({...x})):S.set.sup});else if(v.date)S.days[v.date]={water:[],checks:[],...v,water:[...(v.water||[])],checks:[...(v.checks||[])]}}
+      for(const doc of snap.docs){const v=doc.data();if(v.kind==='settings')Object.assign(S.set,{start:v.start,unit:v.unit,wu:v.wu,goal:v.goal,gw:v.gw??null,meals:{...(v.meals||{})},el:{...(v.el||{})},sup:Array.isArray(v.sup)?fixSup(v.sup):S.set.sup});else if(v.date)S.days[v.date]={water:[],checks:[],...v,water:[...(v.water||[])],checks:[...(v.checks||[])]}}
       if(!snap.metadata||!snap.metadata.fromCache||ready){if(!ready)status('Saved to your account · private to you');ready=true;$('fs').disabled=false}
       render()},e=>{clearTimeout(slow);status('Could not load your saved log ('+(e&&e.message||e)+'). Reload to try again.')});
   }catch(e){clearTimeout(slow);useLocal('Your log is saved in this browser on this device.')}
