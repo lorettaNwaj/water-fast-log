@@ -57,6 +57,13 @@ ul.ent .t{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;m
 .btnlink{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:12px;background:var(--sea);color:#fff;font-weight:600;text-decoration:none}.btnlink:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
 .uc{width:44px;height:44px;padding:0;border-radius:50%;border:2px solid #ffffff55}.uc[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px;border:1px solid #ffffff66}
+.gcat{margin:16px 0 4px;font-size:14px;font-weight:600;color:var(--mute)}
+.gi{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-height:52px}
+.gi label{flex:1;display:flex;align-items:center;gap:12px;cursor:pointer;padding:8px 0}
+.gi input{width:24px;height:24px;min-height:0;accent-color:var(--sea);flex:none}
+.gi.need label span{font-weight:600}.gi .tag{font-size:12px;font-weight:600;color:#fff;background:var(--coral);border-radius:99px;padding:2px 8px}
+.gi .x{min-height:36px;padding:0 10px;font-size:14px}
+#gOnly[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
 ul.ent .x{min-height:32px;padding:0 10px;margin-left:auto;font-size:14px}
 .alert{display:none;margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--coral);color:#fff;font-size:15px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2px;background:var(--line);border-radius:16px;overflow:hidden}
@@ -208,6 +215,14 @@ pre,.scroll{overflow-x:auto}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
+  <div class="head" style="margin-bottom:6px"><div><h2 style="margin-bottom:6px">Grocery list</h2><div class="mute" id="gSum"></div></div>
+    <div class="row"><button id="gOnly" aria-pressed="false">Show only what I need</button><button id="gDone">Done shopping</button></div></div>
+  <p class="mute" style="margin:0 0 12px">Tick anything that is running low or needs replacing.</p>
+  <div id="gList"></div>
+  <div class="row" style="margin-top:14px"><input id="gName" placeholder="Add an item" aria-label="Item name" style="flex:2 1 200px"><select id="gCat" aria-label="Category" style="flex:1 1 160px;width:auto"></select><button class="pri" id="gAdd">Add</button></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
   <h2>Phone reminders</h2>
   <p style="max-width:70ch;margin:0 0 14px">Add these to your phone's calendar and it will remind you every day for the 60 days, starting Dec 11. On iPhone, tap the button in Safari, then <b>Add All</b>. On Android, open the file with Google Calendar.</p>
   <a class="btnlink" href="https://lorettanwaj.github.io/water-fast-log/reminders.ics">Add reminders to my calendar</a>
@@ -249,6 +264,8 @@ const elSum=(d,k)=>(S.days[d]?.el||[]).reduce((a,e)=>a+(e[k]||0),0)+(k==='mg'?su
 const supTaken=d=>{const t=S.days[d]?.took||{};return(S.set.sup||[]).filter(x=>t[x.id])};
 const elTxt=o=>EL.filter(([k])=>o[k]).map(([k,n])=>n+' '+Math.round(o[k]).toLocaleString()+' mg').join(' · ');
 const UC=[['Clear','#eef6f8'],['Pale yellow','#f7f0a6'],['Yellow','#f2d73a'],['Dark yellow','#d9a61c'],['Amber or brown','#a8641a']];
+const GCAT=['Fasting essentials','Supplements','Protein','Vegetables','Swallow, grains and beans','Fruit','Dairy','Pantry and spices','Other'];
+const GDEF=[['Sea salt','Fasting essentials'],['Drinking water','Fasting essentials'],['Magnesium glycinate 200 mg','Supplements'],['Vitamin D3 5000 IU (Nature Made)','Supplements'],['Iron 65 mg','Supplements']].map(([n,c],i)=>({id:'g'+i,name:n,cat:c,need:false}));
 const PLAN=[
  {n:'Days 1–3',t:'Light broths and very small portions',f:1,to:3,note:'Your stomach and body chemistry need time to restart. Keep pepper mild, eat slowly, stop at the first sign of fullness, no swallow, rice, bread or sweet drinks yet, and keep sipping water between meals.',m:[
   ['Breakfast','8:00','1 cup light fish or goat meat pepper soup broth, strained, with mild pepper and a little salt.'],
@@ -269,10 +286,10 @@ const PLAN=[
   ['Lunch','12:30','Egusi or efo riro with fish or chicken, and a fist-sized portion of swallow (eba, amala or pounded yam).'],
   ['Dinner','18:30','Grilled fish or chicken suya, half a plate of vegetables (efo, ugu, okra or garden egg), and a fist of ofada or jollof rice, or boiled plantain.'],
   ['Snack','15:30','Garden eggs, groundnuts, tiger nuts, or fruit like orange or pawpaw.']]}];
-const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2700,gw:null,meals:{},el:{},sup:[{id:'mg',name:'Magnesium glycinate',dose:'',mg:200},{id:'vd',name:'Vitamin D3',dose:'5000 IU (Nature Made)',mg:null},{id:'fe',name:'Iron',dose:'65 mg',mg:null}]},days:{},sel:ds(new Date())};
+const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2700,gw:null,meals:{},el:{},groc:GDEF.map(g=>({...g})),sup:[{id:'mg',name:'Magnesium glycinate',dose:'',mg:200},{id:'vd',name:'Vitamin D3',dose:'5000 IU (Nature Made)',mg:null},{id:'fe',name:'Iron',dose:'65 mg',mg:null}]},days:{},sel:ds(new Date())};
 const SUPDEF=S.set.sup.map(z=>({...z}));
 const fixSup=a=>a.map(x=>{const d=SUPDEF.find(z=>z.id===x.id);return d&&!x.dose?{...x,dose:d.dose,mg:x.mg??d.mg}:{...x}});
-let uc=-1;
+let uc=-1,gOnly=false;
 let col=null,ready=false,mood=0,tags=new Set(),mp=null,editing=false;
 const q={};
 
@@ -413,8 +430,16 @@ function renderPlan(){
   $('mpEdit').textContent=editing?'Save plan':'Edit plan';$('mpReset').hidden=!editing;
 }
 function renderSupEdit(){$('supEdit').innerHTML=(S.set.sup||[]).map((z,i)=>`<div class="supe"><input data-si="${i}" data-f="name" value="${esc(z.name)}" placeholder="Name" aria-label="Supplement name"><input data-si="${i}" data-f="dose" value="${esc(z.dose)}" placeholder="Dose, e.g. 1 pill" aria-label="Dose"><input data-si="${i}" data-f="mg" type="number" min="0" value="${z.mg>0?z.mg:''}" placeholder="Mg (mg)" aria-label="Elemental magnesium in mg"><button data-sr="${i}" aria-label="Remove supplement">Remove</button></div>`).join('')}
+function renderGroc(){
+  const g=S.set.groc||[],need=g.filter(x=>x.need).length;
+  $('gSum').textContent=g.length?need+' of '+g.length+' items to buy':'';
+  $('gOnly').setAttribute('aria-pressed',gOnly);
+  if(!$('gCat').options.length)$('gCat').innerHTML=GCAT.map(c=>`<option>${c}</option>`).join('');
+  const show=g.filter(x=>!gOnly||x.need);
+  $('gList').innerHTML=GCAT.map(c=>{const it=show.filter(x=>(GCAT.includes(x.cat)?x.cat:'Other')===c);return it.length?`<div class="gcat">${c}</div>`+it.map(x=>`<div class="gi${x.need?' need':''}"><label><input type="checkbox" data-gn="${esc(x.id)}" ${x.need?'checked':''}><span>${esc(x.name)}</span>${x.need?'<span class="tag">Buy</span>':''}</label><button class="x" data-gx="${esc(x.id)}" aria-label="Remove ${esc(x.name)}">Remove</button></div>`).join(''):''}).join('')||`<div class="mute">${gOnly?'Nothing to buy right now.':'Your list is empty. Add items below.'}</div>`;
+}
 function renderSet(){$('sStart').value=S.set.start;$('sUnit').value=S.set.unit;$('sWu').value=S.set.wu;$('sGoal').value=Math.round(toV(S.set.goal))}
-function render(){renderPlan();renderProg();renderDay();renderStats();renderCal();renderLog();draw();renderSet()}
+function render(){renderGroc();renderPlan();renderProg();renderDay();renderStats();renderCal();renderLog();draw();renderSet()}
 
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function addWater(v){const ml=fromV(+v);if(!(ml>0))return;day(S.sel).water.push({id:uid(),t:$('wTime').value||nowT(),ml:Math.round(ml)});$('wAmt').value='';$('wTime').value=nowT();saveDay(S.sel);render()}
@@ -432,6 +457,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.uc){uc=uc===+b.dataset.uc?-1:+b.dataset.uc;renderDay()}
   else if(b.dataset.bk){const x=day(S.sel);x.bath=[...(x.bath||[]),{id:uid(),t:$('bT').value||nowT(),k:b.dataset.bk,c:b.dataset.bk==='pee'?uc:-1}];uc=-1;$('bT').value=nowT();saveDay(S.sel);render()}
   else if(b.dataset.db){const x=day(S.sel);x.bath=(x.bath||[]).filter(e=>e.id!==b.dataset.db);saveDay(S.sel);render()}
+  else if(b.dataset.gx){S.set.groc=S.set.groc.filter(x=>x.id!==b.dataset.gx);saveSet();render()}
   else if(b.dataset.dw){const x=day(S.sel);x.water=x.water.filter(w=>w.id!==b.dataset.dw);saveDay(S.sel);render()}
   else if(b.dataset.dc){const x=day(S.sel);x.checks=x.checks.filter(c=>c.id!==b.dataset.dc);saveDay(S.sel);render()}
   else if(b.dataset.m){mood=mood===+b.dataset.m?0:+b.dataset.m;renderDay()}
@@ -441,6 +467,11 @@ $('elAdd').onclick=()=>{if(!ready)return;const o={};for(const[k,id]of[['na','elN
   if(!Object.keys(o).length){$('elNa').focus();return}const x=day(S.sel);x.el=[...(x.el||[]),{id:uid(),t:$('elT').value||nowT(),...o}];for(const id of['elNa','elK','elMg'])$(id).value='';$('elT').value=nowT();saveDay(S.sel);render()};
 for(const[k,id]of[['na','gNa'],['k','gK'],['mg','gMg']])$(id).onchange=e=>{if(!ready)return;const v=parseFloat(e.target.value);S.set.el={...(S.set.el||{})};S.set.el[k]=v>0?Math.round(v):null;saveSet();render()};
 $('wRec').onclick=()=>{if(!ready)return;S.set.goal=2700;saveSet();render()};
+$('gList').addEventListener('change',e=>{const id=e.target.dataset.gn;if(!ready||!id)return;S.set.groc=S.set.groc.map(x=>x.id===id?{...x,need:e.target.checked}:x);saveSet();render()});
+$('gAdd').onclick=()=>{if(!ready)return;const n=$('gName').value.trim();if(!n){$('gName').focus();return}S.set.groc=[...(S.set.groc||[]),{id:uid(),name:n,cat:$('gCat').value,need:true}];$('gName').value='';saveSet();render();$('gName').focus()};
+$('gName').onkeydown=e=>{if(e.key==='Enter')$('gAdd').click()};
+$('gOnly').onclick=()=>{gOnly=!gOnly;renderGroc()};
+$('gDone').onclick=()=>{if(!ready)return;S.set.groc=(S.set.groc||[]).map(x=>({...x,need:false}));gOnly=false;saveSet();render()};
 $('supNew').onclick=()=>{if(!ready)return;S.set.sup=[...(S.set.sup||[]),{id:uid(),name:'',dose:'',mg:null}];renderSupEdit();render();const ins=$('supEdit').querySelectorAll('input[data-f=name]');ins[ins.length-1].focus()};
 $('supEdit').addEventListener('change',e=>{const t=e.target;if(!ready||t.dataset.si==null)return;const i=+t.dataset.si,f=t.dataset.f;S.set.sup=S.set.sup.map((z,j)=>j===i?{...z,[f]:f==='mg'?(parseFloat(t.value)>0?Math.round(parseFloat(t.value)):null):t.value.trim()}:z);saveSet();render()});
 $('wAdd').onclick=()=>addWater($('wAmt').value);
@@ -475,7 +506,7 @@ render();
     if(!db||!id){clearTimeout(slow);useLocal('Your log is saved in this browser on this device.');return}
     col=db.collection('data/users/'+id);
     col.onSnapshot(snap=>{clearTimeout(slow);
-      for(const doc of snap.docs){const v=doc.data();if(v.kind==='settings')Object.assign(S.set,{start:v.start,unit:v.unit,wu:v.wu,goal:v.goal,gw:v.gw??null,meals:{...(v.meals||{})},el:{...(v.el||{})},sup:Array.isArray(v.sup)?fixSup(v.sup):S.set.sup});else if(v.date)S.days[v.date]={water:[],checks:[],...v,water:[...(v.water||[])],checks:[...(v.checks||[])]}}
+      for(const doc of snap.docs){const v=doc.data();if(v.kind==='settings')Object.assign(S.set,{start:v.start,unit:v.unit,wu:v.wu,goal:v.goal,gw:v.gw??null,meals:{...(v.meals||{})},el:{...(v.el||{})},sup:Array.isArray(v.sup)?fixSup(v.sup):S.set.sup,groc:Array.isArray(v.groc)?v.groc.map(g=>({...g})):S.set.groc});else if(v.date)S.days[v.date]={water:[],checks:[],...v,water:[...(v.water||[])],checks:[...(v.checks||[])]}}
       if(!snap.metadata||!snap.metadata.fromCache||ready){if(!ready)status('Saved to your account · private to you');ready=true;$('fs').disabled=false}
       render()},e=>{clearTimeout(slow);status('Could not load your saved log ('+(e&&e.message||e)+'). Reload to try again.')});
   }catch(e){clearTimeout(slow);useLocal('Your log is saved in this browser on this device.')}
