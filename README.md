@@ -8,6 +8,7 @@ A single-page tracker for a 60-day water fast. Open `index.html` in any browser,
 - **Water:** quick-add buttons (250 / 500 / 750 ml or 8 / 12 / 16 oz) or a custom amount, each with a time. A glass and a progress bar fill toward your daily goal (2.7 L, the recommended daily water for women, by default).
 - **Electrolytes:** log sodium, potassium and magnesium with a time, using sea salt quick-add buttons (pinch, ¼ tsp, ½ tsp) or your own amounts. Set daily targets from your doctor to fill the progress bars.
 - **Daily supplements:** a checklist (starting with magnesium glycinate, vitamin D and iron) that records the time you took each one. Edit names and doses; magnesium you enter counts toward the magnesium bar.
+- **Bathroom:** log each pee (with optional urine colour, a hydration sign) and bowel movement with a time.
 - **Feelings:** timed check-ins with a rating (Rough to Great), symptoms and notes. Warning signs such as dizziness, a racing heart or confusion show an alert.
 - **Goal weight:** a progress bar fills as you approach your goal. A marker shows where an even pace would put you today.
 - **After-fast meal plan:** an example breakfast, lunch, dinner and snack for each refeeding stage (days 1–3, 4–7, 8–14, 15 onward). You can edit every meal and mark meals as eaten. Take it to your doctor before you use it.
