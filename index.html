@@ -116,9 +116,12 @@ pre,.scroll{overflow-x:auto}
         <div>
           <div class="mute">Water today</div>
           <div class="big" id="wTot">0</div>
-          <div class="mute" id="wGoal">of 2500 ml goal</div>
+          <div class="mute" id="wGoal">of 2700 ml goal</div>
         </div>
       </div>
+      <div style="margin-top:16px"><div class="track" role="progressbar" aria-label="Water toward daily goal" aria-valuemin="0" aria-valuemax="100" id="wTrack"><i id="wFill"></i></div>
+        <div class="row" style="justify-content:space-between;margin-top:8px"><span id="wPct" style="font-weight:600"></span><button class="chip" id="wRec">Use 2.7 L, the daily amount for women</button></div>
+        <div class="mute" id="wWarn" style="margin-top:4px"></div></div>
       <span class="lbl">Add a drink</span>
       <div class="row" id="quick"></div>
       <div class="row" style="margin-top:8px"><input id="wAmt" type="number" inputmode="decimal" min="1" placeholder="Amount" aria-label="Custom amount"><input id="wTime" type="time" aria-label="Time of drink"><button class="pri" id="wAdd">Add</button></div>
@@ -243,7 +246,7 @@ const PLAN=[
   ['Lunch','12:30','A big salad with beans, chicken or tuna, olive oil and lemon.'],
   ['Dinner','18:30','Palm-sized protein (fish, chicken, beef, tofu), half a plate of vegetables, a fist of rice, potatoes or whole grains.'],
   ['Snack','15:30','Fruit, nuts, or vegetables with hummus.']]}];
-const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2500,gw:null,meals:{},el:{},sup:[{id:'mg',name:'Magnesium glycinate',dose:'',mg:200},{id:'vd',name:'Vitamin D3',dose:'5000 IU (Nature Made)',mg:null},{id:'fe',name:'Iron',dose:'65 mg',mg:null}]},days:{},sel:ds(new Date())};
+const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2700,gw:null,meals:{},el:{},sup:[{id:'mg',name:'Magnesium glycinate',dose:'',mg:200},{id:'vd',name:'Vitamin D3',dose:'5000 IU (Nature Made)',mg:null},{id:'fe',name:'Iron',dose:'65 mg',mg:null}]},days:{},sel:ds(new Date())};
 const SUPDEF=S.set.sup.map(z=>({...z}));
 const fixSup=a=>a.map(x=>{const d=SUPDEF.find(z=>z.id===x.id);return d&&!x.dose?{...x,dose:d.dose,mg:x.mg??d.mg}:{...x}});
 let col=null,ready=false,mood=0,tags=new Set(),mp=null,editing=false;
@@ -277,6 +280,10 @@ function renderDay(){
   const cap=Math.max(S.set.goal*1.25,tot),r=Math.min(tot/cap,1);
   $('lvl').style.transform='translateY('+(244-r*226)+'px)';
   const gy=244-(S.set.goal/cap)*226; $('goalLine').setAttribute('y1',gy);$('goalLine').setAttribute('y2',gy);
+  const wp=tot/S.set.goal*100;$('wFill').style.width=Math.min(wp,100)+'%';$('wTrack').setAttribute('aria-valuenow',Math.round(Math.min(wp,100)));
+  $('wPct').textContent=Math.round(wp)+'% · '+(tot>=S.set.goal?'goal reached ✓':fV(S.set.goal-tot)+' to go');
+  $('wRec').hidden=S.set.goal===2700;
+  $('wWarn').textContent=tot>S.set.goal*1.5?'That is well over your goal. Drinking a lot of water without salt can lower your sodium, so add salt and don\'t force extra water.':'Women need about 2.7 L of water a day. With no food, all of it comes from drinks. Sip through the day rather than all at once.';
   const qs=S.set.wu==='oz'?[8,12,16]:[250,500,750];
   $('quick').innerHTML=qs.map(v=>`<button data-q="${v}">+ ${v} ${S.set.wu==='oz'?'oz':'ml'}</button>`).join('');
   $('wAmt').placeholder='Amount ('+(S.set.wu==='oz'?'oz':'ml')+')';
@@ -398,6 +405,7 @@ document.addEventListener('click',e=>{
 $('elAdd').onclick=()=>{if(!ready)return;const o={};for(const[k,id]of[['na','elNa'],['k','elK'],['mg','elMg']]){const v=parseFloat($(id).value);if(v>0)o[k]=Math.round(v)}
   if(!Object.keys(o).length){$('elNa').focus();return}const x=day(S.sel);x.el=[...(x.el||[]),{id:uid(),t:$('elT').value||nowT(),...o}];for(const id of['elNa','elK','elMg'])$(id).value='';$('elT').value=nowT();saveDay(S.sel);render()};
 for(const[k,id]of[['na','gNa'],['k','gK'],['mg','gMg']])$(id).onchange=e=>{if(!ready)return;const v=parseFloat(e.target.value);S.set.el={...(S.set.el||{})};S.set.el[k]=v>0?Math.round(v):null;saveSet();render()};
+$('wRec').onclick=()=>{if(!ready)return;S.set.goal=2700;saveSet();render()};
 $('supNew').onclick=()=>{if(!ready)return;S.set.sup=[...(S.set.sup||[]),{id:uid(),name:'',dose:'',mg:null}];renderSupEdit();render();const ins=$('supEdit').querySelectorAll('input[data-f=name]');ins[ins.length-1].focus()};
 $('supEdit').addEventListener('change',e=>{const t=e.target;if(!ready||t.dataset.si==null)return;const i=+t.dataset.si,f=t.dataset.f;S.set.sup=S.set.sup.map((z,j)=>j===i?{...z,[f]:f==='mg'?(parseFloat(t.value)>0?Math.round(parseFloat(t.value)):null):t.value.trim()}:z);saveSet();render()});
 $('wAdd').onclick=()=>addWater($('wAmt').value);

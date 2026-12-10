@@ -5,7 +5,7 @@ A single-page tracker for a 60-day water fast. Open `index.html` in any browser,
 ## What it tracks
 
 - **Weight:** one weigh-in per day, with the time you weighed.
-- **Water:** quick-add buttons (250 / 500 / 750 ml or 8 / 12 / 16 oz) or a custom amount, each with a time. A glass fills toward your daily goal.
+- **Water:** quick-add buttons (250 / 500 / 750 ml or 8 / 12 / 16 oz) or a custom amount, each with a time. A glass and a progress bar fill toward your daily goal (2.7 L, the recommended daily water for women, by default).
 - **Electrolytes:** log sodium, potassium and magnesium with a time, using sea salt quick-add buttons (pinch, ¼ tsp, ½ tsp) or your own amounts. Set daily targets from your doctor to fill the progress bars.
 - **Daily supplements:** a checklist (starting with magnesium glycinate, vitamin D and iron) that records the time you took each one. Edit names and doses; magnesium you enter counts toward the magnesium bar.
 - **Feelings:** timed check-ins with a rating (Rough to Great), symptoms and notes. Warning signs such as dizziness, a racing heart or confusion show an alert.
