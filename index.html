@@ -266,27 +266,30 @@ const elTxt=o=>EL.filter(([k])=>o[k]).map(([k,n])=>n+' '+Math.round(o[k]).toLoca
 const UC=[['Clear','#eef6f8'],['Pale yellow','#f7f0a6'],['Yellow','#f2d73a'],['Dark yellow','#d9a61c'],['Amber or brown','#a8641a']];
 const GCAT=['Fasting essentials','Supplements','Protein','Vegetables','Swallow, grains and beans','Fruit','Dairy','Pantry and spices','Other'];
 const GDEF=[['Sea salt','Fasting essentials'],['Drinking water','Fasting essentials'],['Magnesium glycinate 200 mg','Supplements'],['Vitamin D3 5000 IU (Nature Made)','Supplements'],['Iron 65 mg','Supplements']].map(([n,c],i)=>({id:'g'+i,name:n,cat:c,need:false}));
+const GDEF2=[['Honey beans (ewa oloyin)','Swallow, grains and beans'],['Red lentils','Swallow, grains and beans'],['Red bell peppers (tatashe)','Vegetables'],['Scotch bonnet peppers (ata rodo)','Vegetables'],['Onions','Vegetables'],['Eggs','Protein'],['Ground crayfish','Pantry and spices'],['Vegetable or palm oil','Pantry and spices'],['Stock cubes or seasoning','Pantry and spices'],['Moi moi leaves, foil or ramekins','Other'],['Pasta','Swallow, grains and beans'],['Rice (for jollof)','Swallow, grains and beans'],['Tinned tomatoes or tomato paste','Pantry and spices']].map(([n,c],i)=>({id:'m'+i,name:n,cat:c,need:false}));
+const upGroc=(a,gv)=>{a=a.map(g=>({...g}));if((gv||1)<2)for(const g of GDEF2)if(!a.some(x=>x.id===g.id))a.push({...g});return a};
+const GALL=[...GDEF,...GDEF2];
 const PLAN=[
  {n:'Days 1–3',t:'Light broths and very small portions',f:1,to:3,note:'Your stomach and body chemistry need time to restart. Keep pepper mild, eat slowly, stop at the first sign of fullness, no swallow, rice, bread or sweet drinks yet, and keep sipping water between meals.',m:[
   ['Breakfast','8:00','1 cup light fish or goat meat pepper soup broth, strained, with mild pepper and a little salt.'],
   ['Lunch','12:30','½ cup plain unsweetened yogurt or nono, without fura or sugar.'],
   ['Dinner','18:00','1 cup vegetable broth with soft-cooked ugu or efo (spinach) blended in, lightly salted.']]},
  {n:'Days 4–7',t:'Soft foods',f:4,to:7,note:'Add soft protein and a little fat. Portions are still small, about the size of your palm or less. Still no swallow or rice.',m:[
-  ['Breakfast','8:00','½ wrap of steamed moi moi, or 1 boiled egg.'],
+  ['Breakfast','8:00','½ wrap of steamed lentil moi moi (the softest and lightest), or 1 boiled egg.'],
   ['Lunch','12:30','Small bowl of fish pepper soup with about 60 g soft fish (catfish or croaker), mild pepper.'],
   ['Dinner','18:00','½ cup okra soup, light on palm oil, with 60 g soft fish. No swallow yet.'],
   ['Snack','15:30','½ cup plain yogurt or nono.']]},
  {n:'Days 8–14',t:'Small regular meals',f:8,to:14,note:'Bring in starches and fruit slowly, one new food at a time, so you can tell what sits well. Keep portions small.',m:[
   ['Breakfast','8:00','2 eggs scrambled Nigerian-style with tomato, onion and a little pepper, cooked in olive oil.'],
-  ['Lunch','12:30','½ cup beans porridge (ewa) with ugu, or ½ cup yam pottage (asaro).'],
-  ['Dinner','18:00','100 g grilled fish or chicken, ½ cup white or jollof rice with stew, and efo riro.'],
+  ['Lunch','12:30','1 wrap of lentil or honey beans moi moi, or ½ cup beans porridge (ewa) with ugu.'],
+  ['Dinner','18:00','100 g grilled fish or chicken, ½ cup white rice with stew, and efo riro. Once this week, swap the rice for ½ cup jollof rice, and once for ½ cup pasta with tomato sauce.'],
   ['Snack','15:30','A small handful of groundnuts, or a few slices of pawpaw.']]},
  {n:'Day 15 onward',t:'Everyday Nigerian meals',f:15,to:Infinity,note:'Normal-sized meals built around protein and vegetables help you keep the weight you lost. Keep swallow to a fist-sized portion, go easy on palm oil, and keep logging your weigh-ins to watch for a rebound.',m:[
-  ['Breakfast','8:00','Moi moi with 2 boiled eggs, or 3–4 akara with unsweetened pap (ogi), or boiled yam with egg sauce.'],
+  ['Breakfast','8:00','Honey beans or lentil moi moi with 2 boiled eggs, or 3–4 akara with unsweetened pap (ogi), or boiled yam with egg sauce.'],
   ['Lunch','12:30','Egusi or efo riro with fish or chicken, and a fist-sized portion of swallow (eba, amala or pounded yam).'],
-  ['Dinner','18:30','Grilled fish or chicken suya, half a plate of vegetables (efo, ugu, okra or garden egg), and a fist of ofada or jollof rice, or boiled plantain.'],
+  ['Dinner','18:30','Grilled fish or chicken suya, half a plate of vegetables (efo, ugu, okra or garden egg), and a fist of ofada rice or boiled plantain. Once a week: jollof rice. Once a week: pasta with tomato sauce.'],
   ['Snack','15:30','Garden eggs, groundnuts, tiger nuts, or fruit like orange or pawpaw.']]}];
-const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2700,gw:null,meals:{},el:{},groc:GDEF.map(g=>({...g})),sup:[{id:'mg',name:'Magnesium glycinate',dose:'',mg:200},{id:'vd',name:'Vitamin D3',dose:'5000 IU (Nature Made)',mg:null},{id:'fe',name:'Iron',dose:'65 mg',mg:null}]},days:{},sel:ds(new Date())};
+const S={set:{start:'2026-12-11',unit:'kg',wu:'ml',goal:2700,gw:null,meals:{},el:{},groc:GALL.map(g=>({...g})),gv:2,sup:[{id:'mg',name:'Magnesium glycinate',dose:'',mg:200},{id:'vd',name:'Vitamin D3',dose:'5000 IU (Nature Made)',mg:null},{id:'fe',name:'Iron',dose:'65 mg',mg:null}]},days:{},sel:ds(new Date())};
 const SUPDEF=S.set.sup.map(z=>({...z}));
 const fixSup=a=>a.map(x=>{const d=SUPDEF.find(z=>z.id===x.id);return d&&!x.dose?{...x,dose:d.dose,mg:x.mg??d.mg}:{...x}});
 let uc=-1,gOnly=false;
@@ -495,7 +498,7 @@ $('csv').onclick=async()=>{const rows=[['Day','Date','Weight ('+S.set.unit+')','
   const t=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
   try{await navigator.clipboard.writeText(t);$('csv').textContent='Copied'}catch(e){$('csv').textContent='Copy blocked'}setTimeout(()=>$('csv').textContent='Copy as CSV',1800)};
 
-function useLocal(msg){try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o){Object.assign(S.set,o.set||{});if(Array.isArray(S.set.sup))S.set.sup=fixSup(S.set.sup);S.days=o.days||{}}}catch(e){}
+function useLocal(msg){try{const o=JSON.parse(localStorage.getItem(LKEY)||'null');if(o){Object.assign(S.set,o.set||{});if(Array.isArray(S.set.sup))S.set.sup=fixSup(S.set.sup);if(Array.isArray(S.set.groc))S.set.groc=upGroc(S.set.groc,(o.set||{}).gv);S.set.gv=2;S.days=o.days||{}}}catch(e){}
   ready=true;$('fs').disabled=false;status(msg);render()}
 render();
 (async()=>{
@@ -506,7 +509,7 @@ render();
     if(!db||!id){clearTimeout(slow);useLocal('Your log is saved in this browser on this device.');return}
     col=db.collection('data/users/'+id);
     col.onSnapshot(snap=>{clearTimeout(slow);
-      for(const doc of snap.docs){const v=doc.data();if(v.kind==='settings')Object.assign(S.set,{start:v.start,unit:v.unit,wu:v.wu,goal:v.goal,gw:v.gw??null,meals:{...(v.meals||{})},el:{...(v.el||{})},sup:Array.isArray(v.sup)?fixSup(v.sup):S.set.sup,groc:Array.isArray(v.groc)?v.groc.map(g=>({...g})):S.set.groc});else if(v.date)S.days[v.date]={water:[],checks:[],...v,water:[...(v.water||[])],checks:[...(v.checks||[])]}}
+      for(const doc of snap.docs){const v=doc.data();if(v.kind==='settings')Object.assign(S.set,{start:v.start,unit:v.unit,wu:v.wu,goal:v.goal,gw:v.gw??null,meals:{...(v.meals||{})},el:{...(v.el||{})},sup:Array.isArray(v.sup)?fixSup(v.sup):S.set.sup,groc:Array.isArray(v.groc)?upGroc(v.groc,v.gv):S.set.groc,gv:2});else if(v.date)S.days[v.date]={water:[],checks:[],...v,water:[...(v.water||[])],checks:[...(v.checks||[])]}}
       if(!snap.metadata||!snap.metadata.fromCache||ready){if(!ready)status('Saved to your account · private to you');ready=true;$('fs').disabled=false}
       render()},e=>{clearTimeout(slow);status('Could not load your saved log ('+(e&&e.message||e)+'). Reload to try again.')});
   }catch(e){clearTimeout(slow);useLocal('Your log is saved in this browser on this device.')}
